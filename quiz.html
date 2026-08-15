@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flamona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css?v=fl6">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="guard.js" defer></script>
+<script>(function(){try{var d=document.documentElement,s=d.style;if(localStorage.getItem('vw_theme')==='dark')d.classList.add('dark');var f=localStorage.getItem('vw_font'),M={inter:"'Inter',system-ui,sans-serif",system:"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",serif:"'Lora',Georgia,serif",rounded:"'Nunito','Segoe UI',sans-serif",montserrat:"'Montserrat',system-ui,sans-serif"};if(f&&M[f]){s.setProperty('--sans',M[f]);s.setProperty('--serif',M[f]);s.setProperty('--mono',M[f]);}}catch(e){}})();</script>
+<style>
+  .quiz-wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+  .page-head { padding: 44px 0 6px; text-align: center; }
+  .page-head h1 { font-family: var(--serif); font-size: clamp(38px, 6vw, 60px); font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-top: 12px; }
+  .page-head p { margin-top: 14px; color: var(--ink-mid); font-weight: 300; font-size: 16px; }
+  .eyebrow.center { justify-content: center; }
+
+  .setup { margin-top: 38px; }
+  .setup .group { margin-bottom: 26px; }
+  .setup .glabel { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 12px; }
+  .opt-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opt {
+    border: 1px solid var(--border-dark); border-radius: 12px; padding: 13px 18px; background: var(--bg);
+    font-size: 14px; font-weight: 500; cursor: pointer; transition: all .16s; flex: 1; min-width: 130px; text-align: center;
+  }
+  .opt:hover { border-color: var(--ink); }
+  .opt.sel { background: var(--ink); color: var(--accent-inv); border-color: var(--ink); }
+  .opt small { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin-top: 4px; font-weight: 400; }
+  .unit-select { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; }
+  .unit-select .opt { flex: 0 0 auto; min-width: 0; padding: 10px 15px; font-size: 13px; }
+  .start-row { margin-top: 32px; text-align: center; }
+
+  /* question */
+  .quiz-stage { display: none; padding-top: 30px; }
+  .quiz-stage.show { display: block; }
+  .q-bar { height: 5px; background: var(--bg3); border-radius: 5px; overflow: hidden; margin-bottom: 8px; }
+  .q-bar > i { display: block; height: 100%; background: var(--ink); border-radius: 5px; transition: width .35s; }
+  .q-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--ink-muted); margin-bottom: 28px; }
+  .q-card { border: 1px solid var(--border); border-radius: 22px; background: var(--bg); box-shadow: var(--shadow); padding: 36px 32px; text-align: center; }
+  .q-prompt-label { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); }
+  .q-prompt { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 16px 0 8px; }
+  .q-prompt.word { font-size: 48px; }
+  .q-prompt.def { font-size: 26px; font-weight: 600; font-style: italic; color: var(--ink); }
+  .q-prompt.uz { font-size: 26px; font-weight: 600; color: var(--ink-mid); }
+  .q-sub { font-family: var(--mono); font-style: italic; font-size: 12px; color: var(--ink-faint); }
+  .q-audio { margin: 6px auto 4px; }
+  .q-audio .speak { width: 64px; height: 64px; }
+  .q-audio .speak svg { width: 22px; height: 22px; }
+
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; }
+  @media (max-width: 540px) { .answers { grid-template-columns: 1fr; } }
+  .ans { border: 1px solid var(--border-dark); border-radius: 13px; padding: 16px 18px; background: var(--bg); font-size: 15px; font-weight: 500; cursor: pointer; transition: all .16s; text-align: left; font-family: var(--serif); font-size: 19px; }
+  .ans:hover { border-color: var(--ink); }
+  .ans.correct { background: #e8f3ec; border-color: #3c7a4e; color: #2a5c39; }
+  .ans.wrong { background: #f6e9ec; border-color: #a84a5e; color: #8a2f4a; }
+  body.dark .ans.correct { background: #1c2a20; border-color: #3c7a4e; color: #8fd6a3; }
+  body.dark .ans.wrong { background: #2a1c20; border-color: #a84a5e; color: #e09aab; }
+  .ans.dim { opacity: .4; }
+
+  .type-input { width: 100%; margin-top: 26px; background: var(--bg2); border: 1px solid var(--border-dark); border-radius: 13px; padding: 16px 18px; font-family: var(--serif); font-size: 24px; font-weight: 600; text-align: center; color: var(--ink); outline: none; }
+  .type-input:focus { border-color: var(--ink); background: var(--bg); }
+  .type-input.correct { border-color: #3c7a4e; color: #2a5c39; }
+  .type-input.wrong { border-color: #a84a5e; color: #8a2f4a; }
+  body.dark .type-input.correct { color: #8fd6a3; }
+  body.dark .type-input.wrong { color: #e09aab; }
+  .q-foot { margin-top: 22px; display: flex; justify-content: center; min-height: 48px; align-items: center; }
+  .feedback { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
+  .feedback.ok { color: #3c7a4e; } .feedback.no { color: #a84a5e; }
+
+  /* result */
+  .result { display: none; padding-top: 30px; text-align: center; }
+  .result.show { display: block; }
+  .result-ring { margin: 10px auto 0; }
+  .result-score { font-family: var(--serif); font-size: 72px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+  .result-grade { font-family: var(--serif); font-style: italic; font-size: 28px; color: var(--gold); margin-top: 4px; }
+  .result-meta { font-family: var(--mono); font-size: 12px; color: var(--ink-muted); margin-top: 14px; letter-spacing: .04em; }
+  .result-actions { display: flex; gap: 10px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+  .review { margin-top: 36px; text-align: left; }
+  .review h3 { font-family: var(--serif); font-size: 22px; font-weight: 700; margin-bottom: 14px; }
+  .rev-item { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: var(--bg); }
+  .rev-item .rw { font-family: var(--serif); font-size: 19px; font-weight: 700; }
+  .rev-item .rd { flex: 1; font-size: 13px; color: var(--ink-mid); font-weight: 300; }
+  .rev-x { color: #a84a5e; font-size: 14px; }
+</style>
+<script src="logo.js?v=4" defer></script>
+</head>
+<body>
+<main class="quiz-wrap">
+  <header class="page-head">
+    <div class="eyebrow center fade-up"><span class="rule"></span>Test yourself<span class="rule"></span></div>
+    <h1 class="fade-up d1" id="quizH1">Quiz</h1>
+    <p class="fade-up d2" id="quizSub">Three modes, instant scoring, XP on every correct answer.</p>
+  </header>
+
+  <!-- SETUP -->
+  <section class="setup fade-up d2" id="setup">
+    <div class="group">
+      <div class="glabel">Choose a unit</div>
+      <div class="unit-select" id="unitSelect"></div>
+    </div>
+    <div class="group">
+      <div class="glabel">Quiz mode</div>
+      <div class="opt-grid" id="modeSelect">
+        <div class="opt sel" data-mode="mc-word">Multiple choice<small>Definition → word</small></div>
+        <div class="opt" data-mode="mc-def">Reverse<small>Word → definition</small></div>
+        <div class="opt" data-mode="type">Typing<small>Spell the word</small></div>
+        <div class="opt" data-mode="listen">Listening<small>Hear → choose</small></div>
+      </div>
+    </div>
+    <div class="group">
+      <div class="glabel">Length</div>
+      <div class="opt-grid" id="lenSelect">
+        <div class="opt sel" data-len="10">10 questions</div>
+        <div class="opt" data-len="20">20 questions</div>
+        <div class="opt" data-len="0">Whole unit</div>
+      </div>
+    </div>
+    <div class="start-row"><button class="btn btn-primary btn-lg" id="startBtn">Start quiz <span class="ar">→</span></button></div>
+  </section>
+
+  <!-- QUESTION -->
+  <section class="quiz-stage" id="stage">
+    <div class="q-bar"><i id="qBar" style="width:0%"></i></div>
+    <div class="q-meta"><span id="qCount">Question 1 / 10</span><span id="qScore">Score 0</span></div>
+    <div class="q-card" id="qCard"></div>
+    <div class="q-foot" id="qFoot"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="result" id="result">
+    <div class="eyebrow center"><span class="rule"></span>Complete<span class="rule"></span></div>
+    <div class="result-score" id="rScore">0%</div>
+    <div class="result-grade" id="rGrade">—</div>
+    <div class="result-meta" id="rMeta">0 of 0 correct · +0 XP</div>
+    <div class="result-actions">
+      <button class="btn btn-primary" id="rRetry">Try again</button>
+      <a class="btn btn-ghost" href="study.html" id="rStudy">Review in study</a>
+    </div>
+    <div class="review" id="review"></div>
+  </section>
+</main>
+
+<script src="data-loader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vw-config.js"></script>
+<script src="vw.js"></script>
+<script src="vw-extra.js"></script>
+<script src="nav.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>

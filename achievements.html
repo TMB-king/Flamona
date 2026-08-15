@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flamona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css?v=fl6">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="guard.js" defer></script>
+<script>(function(){try{var d=document.documentElement,s=d.style;if(localStorage.getItem('vw_theme')==='dark')d.classList.add('dark');var f=localStorage.getItem('vw_font'),M={inter:"'Inter',system-ui,sans-serif",system:"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",serif:"'Lora',Georgia,serif",rounded:"'Nunito','Segoe UI',sans-serif",montserrat:"'Montserrat',system-ui,sans-serif"};if(f&&M[f]){s.setProperty('--sans',M[f]);s.setProperty('--serif',M[f]);s.setProperty('--mono',M[f]);}}catch(e){}})();</script>
+<style>
+  .page-head { padding: 48px 0 6px; }
+  .page-head h1 { font-family: var(--serif); font-size: clamp(38px, 6vw, 64px); font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-top: 14px; }
+  .page-head p { margin-top: 14px; color: var(--ink-mid); font-weight: 300; font-size: 16px; max-width: 56ch; line-height: 1.6; }
+
+  .ach-hero { display: flex; align-items: center; gap: 24px; background: var(--ink); color: var(--accent-inv); border-radius: 22px; padding: 28px 32px; margin: 28px 0 32px; flex-wrap: wrap; }
+  .ach-ring { --p: 0; width: 92px; height: 92px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--accent-inv) calc(var(--p)*1%), rgba(255,255,255,.18) 0); }
+  .ach-ring span { width: 74px; height: 74px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; font-family: var(--serif); font-size: 24px; font-weight: 700; }
+  .ach-hero h2 { font-family: var(--serif); font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .ach-hero p { font-family: var(--mono); font-size: 12px; opacity: .7; margin-top: 6px; letter-spacing: .04em; }
+
+  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .badge { border: 1px solid var(--border); border-radius: 18px; padding: 20px; background: var(--surface); transition: transform .18s, border-color .18s; }
+  .badge.earned:hover { transform: translateY(-3px); border-color: var(--ink); }
+  .badge.locked { opacity: .55; }
+  .badge-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .badge .bic { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; font-size: 22px; background: var(--ink); color: var(--accent-inv); flex: none; }
+  .badge.locked .bic { background: var(--bg3); color: var(--ink-faint); }
+  .badge .bt { font-family: var(--serif); font-size: 19px; font-weight: 700; }
+  .badge .bd { font-size: 13px; color: var(--ink-mid); line-height: 1.5; }
+  .badge .bp { height: 6px; border-radius: 999px; background: var(--bg3); overflow: hidden; margin-top: 14px; }
+  .badge .bp i { display: block; height: 100%; background: var(--ink); border-radius: 999px; }
+  .badge .bstat { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); margin-top: 8px; display: block; }
+  .badge.earned .bstat { color: var(--ink); }
+</style>
+<script src="logo.js?v=4" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="page-head">
+    <div class="eyebrow fade-up"><span class="rule"></span>Milestones</div>
+    <h1 class="fade-up d1">Achievements.</h1>
+    <p class="fade-up d2">Every badge marks real progress — words learned, streaks kept, accuracy earned. Keep studying and they unlock automatically.</p>
+  </header>
+
+  <div class="ach-hero fade-up d2">
+    <div class="ach-ring" id="achRing"><span id="achFrac">0/0</span></div>
+    <div>
+      <h2 id="achTitle">Your badges</h2>
+      <p id="achSub">Keep going to unlock more.</p>
+    </div>
+  </div>
+
+  <div class="badges fade-up d3" id="badges"></div>
+</main>
+
+<script src="data-loader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vw-config.js"></script>
+<script src="vw.js"></script>
+<script src="vw-extra.js"></script>
+<script src="nav.js"></script>
+<script>
+  VW.boot(function () {
+    VW.initTheme();
+    if (!VW.requireAuth()) return;
+    VW.mountNav('Progress');
+    const $ = id => document.getElementById(id);
+    function paint() {
+    const a = VW.achievements ? VW.achievements() : [];
+    const earned = a.filter(x => x.earned).length;
+    const ring = $('achRing');
+    if (ring) ring.style.setProperty('--p', a.length ? Math.round(earned / a.length * 100) : 0);
+    $('achFrac').textContent = earned + '/' + a.length;
+    $('achTitle').textContent = earned === a.length ? 'All badges unlocked! ★' : earned + ' of ' + a.length + ' unlocked';
+    $('achSub').textContent = earned === a.length ? 'You completed every milestone — incredible.' : 'Keep studying to unlock the rest.';
+    $('badges').innerHTML = a.map(x =>
+      '<div class="badge ' + (x.earned ? 'earned' : 'locked') + '">' +
+        '<div class="badge-top"><span class="bic">' + x.icon + '</span><span class="bt">' + VW.esc(x.name) + '</span></div>' +
+        '<div class="bd">' + VW.esc(x.desc) + '</div>' +
+        (x.earned ? '' : '<div class="bp"><i style="width:' + Math.round(x.progress * 100) + '%"></i></div>') +
+        '<span class="bstat">' + (x.earned ? '✓ Unlocked' : Math.round(x.progress * 100) + '% there') + '</span>' +
+      '</div>'
+    ).join('');
+    }
+    paint();
+    document.addEventListener('vw:hydrated', paint);
+    VW.mountFooter();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flamona 2.0 — design preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbfaf7;--paper-2:#f3f2ec;--paper-3:#e9e7df;--surface:#fff;--line:#e4e2d9;--line-strong:#ceccc2;--ink:#16161a;--ink-2:#46474d;--ink-3:#7d7e85;--ink-4:#a9aab0;--inv:#fbfaf7;--grain:.035;--ease:cubic-bezier(.2,.7,.2,1);--disp:'Fraunces',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;--app:var(--sans)}
+html.dark{--paper:#0a0a0c;--paper-2:#121214;--paper-3:#1a1a1e;--surface:#131316;--line:#26262b;--line-strong:#393940;--ink:#f4f3ee;--ink-2:#c3c2bc;--ink-3:#8a8a90;--ink-4:#5a5a60;--inv:#0a0a0c;--grain:.05}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--app);-webkit-font-smoothing:antialiased;transition:background .4s var(--ease),color .4s var(--ease);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:var(--grain);mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html.dark body::before{mix-blend-mode:screen}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.02em}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1140px;margin:0 auto;padding:0 28px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.eyebrow .rule{width:26px;height:1px;background:var(--line-strong)}
+.label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;height:48px;padding:0 24px;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:all .22s var(--ease)}
+.btn-primary{background:var(--ink);color:var(--inv)}.btn-primary:hover{transform:translateY(-1px)}
+.btn-ghost{border-color:var(--line-strong);color:var(--ink);background:transparent}.btn-ghost:hover{border-color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;transition:all .25s var(--ease)}
+.card-hover:hover{border-color:var(--line-strong);transform:translateY(-3px);box-shadow:0 24px 60px -24px rgba(20,20,25,.22)}
+.chip{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:6px;border:1px solid var(--line-strong);color:var(--ink-2)}
+.lang-chip{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;font-weight:600;padding:3px 7px;border-radius:5px;border:1px solid var(--line-strong);color:var(--ink-3);background:var(--paper-2)}
+.speak{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-strong);color:var(--ink-2);background:var(--surface);cursor:pointer;transition:all .2s}
+.speak:hover{border-color:var(--ink);color:var(--ink)}
+nav{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:saturate(1.3) blur(16px)}
+.nav-in{display:flex;align-items:center;gap:26px;height:64px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--inv);display:grid;place-items:center;font-family:var(--disp);font-weight:600;font-size:17px}
+.mark{font-family:var(--disp);font-size:22px;font-weight:600;letter-spacing:-.03em}.mark em{font-style:italic;font-weight:500}
+.nlinks{display:flex;gap:2px;margin-left:8px}
+.nlink{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);padding:8px 14px;border-radius:8px}
+.nlink:hover{color:var(--ink)}
+.ico{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;transition:all .18s}
+.ico:hover{border-color:var(--ink);color:var(--ink)}
+.grid-bg{position:absolute;inset:0;opacity:.6;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 40%,transparent 75%);mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 40%,transparent 75%)}
+.hero{position:relative;overflow:hidden}
+.hgrid{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;padding:90px 0 60px}
+h1.big{margin-top:20px;font-weight:600;line-height:.95;letter-spacing:-.045em;font-size:clamp(46px,7.5vw,92px)}
+h1.big em{font-style:italic;font-weight:500}
+.lede{margin-top:24px;font-size:18px;line-height:1.6;color:var(--ink-2);font-weight:300;max-width:34ch}
+.cta{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap}
+.meta{margin-top:36px;padding-top:24px;border-top:1px solid var(--line);display:flex;gap:32px;flex-wrap:wrap}
+.mnum{font-family:var(--disp);font-size:34px;font-weight:600;line-height:1}
+.wod{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px -24px rgba(20,20,25,.22);padding:28px;overflow:hidden}
+.wod::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--ink)}
+.wod-word{font-family:var(--disp);font-size:clamp(40px,6vw,54px);font-weight:600;letter-spacing:-.04em;line-height:1}
+.row{display:flex;gap:12px;margin-top:14px}
+section{padding:88px 0}
+.shead{max-width:640px;margin-bottom:40px}
+.shead h2{margin-top:14px;font-size:clamp(30px,4.5vw,46px);font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat{padding:28px;height:100%}
+.feat .gl{font-family:var(--disp);font-style:italic;font-size:30px;line-height:1}
+.feat h3{font-family:var(--disp);font-size:22px;font-weight:600;margin:16px 0 8px}
+.feat p{font-size:13.5px;line-height:1.6;color:var(--ink-2);font-weight:300}
+.books{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.book{aspect-ratio:3/4;padding:16px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.book.live{background:var(--ink);border-color:var(--ink)}.book.live *{color:var(--inv)!important}
+.book .bt{font-family:var(--disp);font-size:22px;font-weight:600;line-height:1}
+.toolbar{position:fixed;right:18px;bottom:18px;z-index:100;display:flex;gap:8px;background:var(--surface);border:1px solid var(--line-strong);border-radius:999px;padding:7px;box-shadow:0 18px 50px -20px rgba(0,0,0,.3)}
+.tbtn{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);background:transparent;color:var(--ink-2);border-radius:999px;padding:8px 12px;cursor:pointer}
+.tbtn.on{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+@media(max-width:900px){.hgrid{grid-template-columns:1fr;gap:36px;padding:48px 0}.feat-grid{grid-template-columns:1fr}.books{grid-template-columns:repeat(3,1fr)}.nlinks{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap nav-in">
+  <div class="brand"><span class="logo"><img src="public/logo.png" alt="Flamona"></span><span class="mark"><em>Flamona</em></span></div>
+  <div class="nlinks"><a class="nlink">Home</a><a class="nlink">Library</a><a class="nlink">Pricing</a></div>
+  <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
+    <button class="ico" id="themeBtn" title="Theme">☾</button>
+    <a class="btn btn-ghost" style="height:40px">Log in</a>
+    <a class="btn btn-primary" style="height:40px">Get started →</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap hgrid">
+  <div class="grid-bg"></div>
+  <div style="position:relative">
+    <div class="eyebrow"><span class="rule"></span>Master English vocabulary · 2026</div>
+    <h1 class="big">Learn English,<br><em>word</em> by word.</h1>
+    <p class="lede">A quiet, beautiful place to master advanced vocabulary — with audio, flashcards, quizzes and spaced review.</p>
+    <div class="cta"><a class="btn btn-primary">Get started — free →</a><a class="btn btn-ghost">Log in</a></div>
+    <div class="meta">
+      <div><div class="mnum">800</div><div class="label" style="margin-top:6px">Words</div></div>
+      <div><div class="mnum">40</div><div class="label" style="margin-top:6px">Units</div></div>
+      <div><div class="mnum" style="font-size:30px">B2–C1</div><div class="label" style="margin-top:6px">Level</div></div>
+    </div>
+  </div>
+  <aside class="wod">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <div class="eyebrow"><span class="rule"></span>Word of the day</div><span class="chip">C1</span>
+    </div>
+    <div class="wod-word">soothe</div>
+    <div style="margin-top:8px;font-family:var(--disp);font-style:italic;color:var(--ink-3);font-size:15px">verb</div>
+    <div class="row" style="align-items:center"><button class="speak">🔊</button><span class="label">Unit 1 · Book 6</span></div>
+    <div class="row"><span class="lang-chip">EN</span><span style="font-size:14px;line-height:1.6;color:var(--ink-2);font-weight:300">To calm someone who is angry or upset.</span></div>
+    <div class="row"><span class="lang-chip">UZ</span><span style="font-size:14px;line-height:1.6;color:var(--ink-2);font-weight:300">G'azabli yoki xafa bo'lgan kishini tinchlantirmoq.</span></div>
+    <div style="margin-top:22px;padding-top:18px;border-top:1px dashed var(--line-strong);display:flex;justify-content:space-between;align-items:center">
+      <span class="label">Refreshes daily</span><a class="btn btn-ghost" style="height:36px;font-size:11px">Study →</a>
+    </div>
+  </aside>
+</div></header>
+
+<section><div class="wrap">
+  <div class="shead"><div class="eyebrow"><span class="rule"></span>Everything you need</div>
+    <h2>A complete vocabulary studio.</h2>
+    <p style="margin-top:14px;color:var(--ink-2);font-weight:300;font-size:16px;line-height:1.6">Built around one idea: deep, unhurried understanding. Every word comes with two languages, real example sentences, and native-quality audio.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="card card-hover feat"><div class="gl">Aa</div><h3>Reader &amp; Flashcards</h3><p>Expandable cards with EN/UZ definitions and example sentences — or flip through flashcards.</p></div>
+    <div class="card card-hover feat"><div class="gl">?</div><h3>Quiz &amp; Test</h3><p>Multiple-choice and listening quizzes that adapt to your unit and score you instantly.</p></div>
+    <div class="card card-hover feat"><div class="gl">↻</div><h3>Spaced Review</h3><p>The Leitner system resurfaces tricky words exactly when you're about to forget them.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="shead" style="display:flex;justify-content:space-between;align-items:flex-end;max-width:none">
+    <div><div class="eyebrow"><span class="rule"></span>The series</div><h2 style="font-size:clamp(28px,4vw,42px)">Essential words, book by book.</h2></div>
+  </div>
+  <div class="books">
+    <div class="card book"><span class="label">Book 1</span><div><div class="bt">№ 1</div><div class="label" style="margin-top:6px;color:var(--ink-4)">A1 · 200w</div></div></div>
+    <div class="card book"><span class="label">Book 2</span><div><div class="bt">№ 2</div><div class="label" style="margin-top:6px;color:var(--ink-4)">A2 · 200w</div></div></div>
+    <div class="card book"><span class="label">Book 3</span><div><div class="bt">№ 3</div><div class="label" style="margin-top:6px;color:var(--ink-4)">B1 · 200w</div></div></div>
+    <div class="card book"><span class="label">Book 4</span><div><div class="bt">№ 4</div><div class="label" style="margin-top:6px;color:var(--ink-4)">B1 · 200w</div></div></div>
+    <div class="card card-hover book live"><span class="label">Book 5</span><div><div class="bt">№ 5</div><div class="label" style="margin-top:6px">B2 · 600w</div></div></div>
+    <div class="card card-hover book live"><span class="label">Book 6</span><div><div class="bt">№ 6</div><div class="label" style="margin-top:6px">C1 · 200w</div></div></div>
+  </div>
+</div></section>
+
+<div class="toolbar">
+  <button class="tbtn on" data-f="sans">Inter</button>
+  <button class="tbtn" data-f="disp">Fraunces</button>
+  <button class="tbtn" data-f="mono">Mono</button>
+</div>
+
+<script>
+  var html=document.documentElement, tb=document.getElementById('themeBtn');
+  tb.onclick=function(){var d=html.classList.toggle('dark');tb.textContent=d?'☀':'☾';};
+  document.querySelectorAll('.tbtn').forEach(function(b){b.onclick=function(){
+    document.querySelectorAll('.tbtn').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
+    document.body.style.setProperty('--app',b.dataset.f==='disp'?'var(--disp)':b.dataset.f==='mono'?'var(--mono)':'var(--sans)');
+  };});
+</script>
+</body>
+</html>

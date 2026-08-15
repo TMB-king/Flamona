@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flamona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css?v=fl6">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="guard.js" defer></script>
+<script>(function(){try{var d=document.documentElement,s=d.style;if(localStorage.getItem('vw_theme')==='dark')d.classList.add('dark');var f=localStorage.getItem('vw_font'),M={inter:"'Inter',system-ui,sans-serif",system:"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",serif:"'Lora',Georgia,serif",rounded:"'Nunito','Segoe UI',sans-serif",montserrat:"'Montserrat',system-ui,sans-serif"};if(f&&M[f]){s.setProperty('--sans',M[f]);s.setProperty('--serif',M[f]);s.setProperty('--mono',M[f]);}}catch(e){}})();</script>
+<style>
+  main { max-width: 720px; }
+  .page-head { padding-top: 44px; margin-bottom: 26px; }
+  .page-head .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); display: flex; align-items: center; gap: 10px; }
+  .page-head .eyebrow .rule { width: 26px; height: 1px; background: var(--ink-faint); }
+  .page-head h1 { font-family: var(--serif); font-size: clamp(32px, 5vw, 52px); font-weight: 700; letter-spacing: -.03em; line-height: 1.06; margin-top: 14px; }
+  .page-head p { color: var(--ink-muted); font-size: 15px; margin-top: 10px; }
+
+  .ppl-search { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--border-dark); border-radius: 14px; padding: 0 16px; margin: 22px 0 6px; transition: border-color .15s; }
+  .ppl-search:focus-within { border-color: var(--ink); box-shadow: var(--ring); }
+  .ppl-search .ic { color: var(--ink-muted); font-size: 18px; }
+  .ppl-search input { flex: 1; border: none; background: none; outline: none; padding: 15px 0; font-family: var(--sans); font-size: 16px; color: var(--ink); }
+
+  .ppl-results { display: grid; gap: 7px; margin-top: 12px; }
+  .ppl-row { display: flex; align-items: center; gap: 13px; padding: 11px 13px; border-radius: 13px; text-decoration: none; color: inherit; border: 1px solid var(--border); background: var(--bg2); transition: border-color .15s, transform .12s; }
+  .ppl-row:hover { border-color: var(--ink-muted); transform: translateY(-1px); }
+  .ppl-av { position: relative; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: var(--ink); color: var(--accent-inv); display: grid; place-items: center; font-family: var(--serif); font-weight: 700; font-size: 18px; flex: none; }
+  .ppl-av img { width: 100%; height: 100%; object-fit: cover; }
+  .ppl-av .dot { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; background: #3c9a5f; border: 2px solid var(--bg2); }
+  .ppl-tx b { font-size: 15px; font-weight: 600; display: block; }
+  .ppl-tx small { font-family: var(--mono); font-size: 12.5px; color: var(--ink-muted); }
+  .ppl-empty { padding: 40px 16px; text-align: center; color: var(--ink-muted); font-size: 14.5px; }
+  .ppl-grp { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); margin: 10px 2px 6px; }
+  @media (max-width: 560px) { .ppl-tx small { font-size: 11px; } .ppl-search input { font-size: 15px; } }
+</style>
+<script src="logo.js?v=4" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="page-head">
+    <div class="eyebrow"><span class="rule"></span>Community</div>
+    <h1>Find people.</h1>
+    <p>Search public learners by username or name — see their points, accuracy, achievements and follow them.</p>
+    <div class="ppl-search"><span class="ic">⌕</span><input id="pplSearch" type="search" placeholder="Search learners by username or name…" autocomplete="off" spellcheck="false"></div>
+  </header>
+  <div class="ppl-results" id="pplResults"><div class="ppl-empty">Start typing a username or name to find people.</div></div>
+</main>
+
+<script src="data-loader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vw-config.js"></script>
+<script src="vw.js"></script>
+<script src="vw-extra.js"></script>
+<script src="nav.js"></script>
+<script>
+  VW.boot(function () {
+    VW.initTheme();
+    if (!VW.requireAuth()) return;
+    VW.mountNav('');
+    const ps = document.getElementById('pplSearch');
+    const pr = document.getElementById('pplResults');
+    const lvlOf = x => Math.floor(Math.sqrt((x || 0) / 50)) + 1;
+    function rowHTML(u) {
+      const init = VW.esc((u.name || u.username || 'U').charAt(0).toUpperCase());
+      const av = u.avatar_url ? '<img src="' + VW.esc(u.avatar_url) + '" alt="">' : init;
+      const on = VW.isOnline(u.last_seen);
+      return '<a href="' + VW.profileHref(u.username) + '" class="ppl-row">' +
+        '<span class="ppl-av">' + av + (on ? '<i class="dot"></i>' : '') + '</span>' +
+        '<span class="ppl-tx"><b>' + VW.esc(u.name || u.username) + '</b><small>@' + VW.esc(u.username) + ' · Lvl ' + lvlOf(u.xp) + ' · ' + VW.esc(VW.lastSeen(u.last_seen) || 'offline') + '</small></span></a>';
+    }
+    let t = null;
+    async function show(q) {
+      pr.innerHTML = '<div class="ppl-empty">Searching…</div>';
+      const list = q ? await VW.searchUsers(q) : await VW.topUsers();
+      if ((ps.value || '').trim() !== q) return;
+      if (!list.length) { pr.innerHTML = '<div class="ppl-empty">' + (q ? 'No public learners found.' : 'No public learners yet.') + '</div>'; return; }
+      pr.innerHTML = '<div class="ppl-grp">' + (q ? 'Results' : 'Popular learners') + '</div>' + list.map(rowHTML).join('');
+    }
+    ps.addEventListener('input', function () { clearTimeout(t); t = setTimeout(() => show((ps.value || '').trim()), 280); });
+    show('');
+    setTimeout(() => ps.focus(), 60);
+    if (VW.mountFooter) VW.mountFooter();
+  });
+</script>
+</body>
+</html>

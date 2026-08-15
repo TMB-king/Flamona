@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flamona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css?v=fl6">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="guard.js" defer></script>
+<script>(function(){try{var d=document.documentElement,s=d.style;if(localStorage.getItem('vw_theme')==='dark')d.classList.add('dark');var f=localStorage.getItem('vw_font'),M={inter:"'Inter',system-ui,sans-serif",system:"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",serif:"'Lora',Georgia,serif",rounded:"'Nunito','Segoe UI',sans-serif",montserrat:"'Montserrat',system-ui,sans-serif"};if(f&&M[f]){s.setProperty('--sans',M[f]);s.setProperty('--serif',M[f]);s.setProperty('--mono',M[f]);}}catch(e){}})();</script>
+<style>
+  .page-head { padding: 48px 0 8px; }
+  .page-head h1 { font-family: var(--serif); font-size: clamp(40px, 6vw, 68px); font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-top: 16px; }
+  .page-head p { margin-top: 14px; color: var(--ink-mid); font-weight: 300; font-size: 16px; max-width: 56ch; line-height: 1.6; }
+
+  /* search */
+  .lib-search { position: relative; display: flex; align-items: center; margin: 30px 0 8px; }
+  .lib-search .ic { position: absolute; left: 18px; color: var(--ink-faint); font-size: 18px; pointer-events: none; }
+  .lib-search input {
+    width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 18px 16px 48px; font-family: var(--sans); font-size: 16px; color: var(--ink); outline: none;
+    transition: all .2s; -webkit-appearance: none;
+  }
+  .lib-search input::placeholder { color: var(--ink-faint); }
+  .lib-search input:focus { background: var(--bg); border-color: var(--ink); }
+  .lib-search .cnt { position: absolute; right: 18px; font-family: var(--mono); font-size: 12px; color: var(--ink-muted); }
+
+  /* section label row */
+  .row-head { display: flex; align-items: baseline; justify-content: space-between; margin: 46px 0 18px; }
+  .row-head h2 { font-family: var(--serif); font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+
+  /* series shelf */
+  .shelf { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .book {
+    position: relative; aspect-ratio: 3/4.1; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--bg2); padding: 18px 16px; display: flex; flex-direction: column; justify-content: space-between;
+    transition: all .2s; overflow: hidden; cursor: pointer;
+  }
+  .book::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--border-dark); }
+  .book:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--border-dark); }
+  .book.live { background: var(--ink); border-color: var(--ink); }
+  .book.live::after { background: var(--gold); }
+  .book .bn { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); }
+  .book.live .bn { color: var(--accent-inv); opacity: .55; }
+  .book .bnum { font-family: var(--serif); font-size: 40px; font-weight: 700; line-height: .9; letter-spacing: -.02em; }
+  .book.live .bnum { color: var(--accent-inv); }
+  .book .bmeta { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); line-height: 1.6; }
+  .book.live .bmeta { color: var(--accent-inv); opacity: .6; }
+  .book .lock { position: absolute; top: 16px; right: 14px; font-size: 12px; opacity: .5; }
+  .book .badge-live { display: inline-block; font-family: var(--mono); font-size: 8px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-inv); background: var(--gold); border-radius: 100px; padding: 3px 8px; }
+
+  /* units grid */
+  .units { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .unit {
+    border: 1px solid var(--border); border-radius: 16px; background: var(--bg); padding: 22px 22px 20px;
+    display: flex; flex-direction: column; gap: 14px; transition: all .2s; cursor: pointer;
+  }
+  .unit:hover { border-color: var(--ink); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .unit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+  .unit-n { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); }
+  .unit-name { font-family: var(--serif); font-size: 27px; font-weight: 700; letter-spacing: -.02em; line-height: 1; margin-top: 5px; }
+  .unit-sub { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); margin-top: 7px; letter-spacing: .04em; }
+  .unit-ring { flex-shrink: 0; }
+  .unit-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--border); }
+  .unit-words { display: flex; gap: 7px; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
+  .mini-prog { height: 4px; border-radius: 4px; background: var(--bg3); overflow: hidden; flex: 1; max-width: 90px; }
+  .mini-prog > i { display: block; height: 100%; background: var(--ink); border-radius: 4px; }
+  .unit-go { font-family: var(--mono); font-size: 11px; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .unit-go .ar { transition: transform .2s; }
+  .unit:hover .unit-go .ar { transform: translateX(3px); }
+
+  /* search results */
+  .results { display: none; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .results.show { display: flex; }
+  .res {
+    display: flex; align-items: center; gap: 14px; padding: 14px 18px; border: 1px solid var(--border);
+    border-radius: 13px; background: var(--bg); transition: all .16s; cursor: pointer;
+  }
+  .res:hover { border-color: var(--ink); }
+  .res .rw { font-family: var(--serif); font-size: 20px; font-weight: 700; letter-spacing: -.01em; min-width: 0; }
+  .res .rp { font-family: var(--mono); font-style: italic; font-size: 11px; color: var(--ink-faint); }
+  .res .rd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .res .rd-en { font-size: 13px; color: var(--ink-mid); font-weight: 300; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .res .rd-uz { font-size: 12px; color: var(--ink-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .res .ru { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); white-space: nowrap; }
+  .hide { display: none !important; }
+
+  @media (max-width: 760px) {
+    .shelf { grid-template-columns: repeat(3, 1fr); }
+    .units { grid-template-columns: 1fr; }
+    .res .rd { display: none; }
+  }
+</style>
+<script src="logo.js?v=4" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="page-head" data-screen-label="Library header">
+    <div class="eyebrow fade-up"><span class="rule"></span>The Library</div>
+    <h1 class="fade-up d1">Browse the collection.</h1>
+    <p class="fade-up d2">Hundreds of advanced words across every unit — each with bilingual definitions, real example sentences and audio. Search the entire library below.</p>
+
+    <div class="lib-search fade-up d2">
+      <span class="ic">⌕</span>
+      <input id="libSearch" type="search" placeholder="Search any word, definition, or Uzbek translation…" autocomplete="off" spellcheck="false">
+      <span class="cnt" id="libCount"></span>
+    </div>
+    <div class="results" id="results"></div>
+  </header>
+
+  <div id="browse">
+    <div class="row-head fade-up"><h2>The series</h2><span class="label" id="seriesLabel"></span></div>
+    <div class="shelf fade-up" id="shelf"></div>
+
+    <div class="row-head fade-up" style="margin-top:46px"><h2>Destination</h2><span class="label">B1 · staged grammar &amp; vocabulary</span></div>
+    <div class="shelf fade-up" id="shelfDest"></div>
+
+    <div class="row-head fade-up" style="margin-top:46px"><h2>SAT</h2><span class="label" id="satLabel"></span></div>
+    <div class="shelf fade-up" id="shelfSat"></div>
+
+    <div class="row-head" style="margin-top:54px"><h2 id="unitsHead">Units</h2><span class="label" id="unitsLabel"></span></div>
+    <div class="units" id="units"></div>
+  </div>
+</main>
+
+<script src="data-loader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vw-config.js"></script>
+<script src="vw.js"></script>
+<script src="vw-extra.js"></script>
+<script src="nav.js"></script>
+<script>
+  VW.boot(function () {
+  VW.initTheme();
+  if (VW.requireAuth()) {
+  VW.mountNav('Library');
+
+  /* series label — reflects how many books are live + the level range */
+  (function () {
+    const lab = document.getElementById('seriesLabel'); if (!lab) return;
+    const live = (VW.SERIES || []).filter(s => s.available && s.id !== 'satmath');
+    const lo = live.length ? (live[0].level || '').split(/[–-]/)[0].trim() : '';
+    const hi = live.length ? (live[live.length - 1].level || '').split(/[–-]/).pop().trim() : '';
+    lab.textContent = (lo && hi ? lo + ' → ' + hi + ' · ' : '') + live.length + ' book' + (live.length === 1 ? '' : 's') + ' live';
+  })();
+
+  /* ---- series shelf (Essential only — the SAT book has its own shelf below) ---- */
+  document.getElementById('shelf').innerHTML = VW.SERIES.filter(b => b.id !== 'satmath').map(b => `
+    <div class="book sheen ${b.available ? 'live' : ''}" data-tilt="6" data-book="${b.id}" ${b.available ? '' : 'data-locked="1"'}>
+      <div class="bn">6000 Words</div>
+      <div>
+        <div class="bnum">${b.n}</div>
+        ${b.available ? '<div class="badge-live">Available</div>' : ''}
+      </div>
+      <div class="bmeta">${b.level}<br>${b.words} words</div>
+      ${b.available ? '' : '<span class="lock">' + VW.lockSvg() + '</span>'}
+    </div>`).join('');
+  if (VW.DESTINATION && document.getElementById('shelfDest')) {
+    document.getElementById('shelfDest').innerHTML = `
+    <div class="book sheen live" data-dest="1" data-tilt="6">
+      <div class="bn">Destination</div>
+      <div>
+        <div class="bnum">B1</div>
+        <div class="badge-live">Available</div>
+      </div>
+      <div class="bmeta">B1 · staged<br>${VW.DESTINATION.units.length} units</div>
+    </div>`;
+  }
+
+  /* ---- SAT shelf (kept separate from the Essential series) ---- */
+  (function () {
+    const s = (VW.SERIES || []).find(x => x.id === 'satmath');
+    const el = document.getElementById('shelfSat');
+    if (!s || !el) return;
+    const lab = document.getElementById('satLabel');
+    if (lab) lab.textContent = 'Math · ' + (s.words || 150) + ' terms';
+    el.innerHTML = `
+    <div class="book sheen live" data-book="satmath" data-tilt="6">
+      <div class="bn">SAT Vocabulary</div>
+      <div>
+        <div class="bnum" style="font-size:28px;letter-spacing:.01em">SAT</div>
+        <div class="badge-live">Available</div>
+      </div>
+      <div class="bmeta">(Math)<br>${s.words || 150} words</div>
+    </div>`;
+  })();
+
+  function onShelfClick(e) {
+    const b = e.target.closest('.book');
+    if (!b) return;
+    if (b.dataset.locked) { b.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:260}); return; }
+    if (b.dataset.dest) { VW.setActive && VW.setActive('dest-b1'); renderDestUnits(); }
+    else if (b.dataset.book) { VW.setBook(b.dataset.book); renderUnits(); }
+    window.scrollTo({top: document.getElementById('units').offsetTop - 80, behavior:'smooth'});
+  }
+  document.getElementById('shelf').addEventListener('click', onShelfClick);
+  if (document.getElementById('shelfDest')) document.getElementById('shelfDest').addEventListener('click', onShelfClick);
+  if (document.getElementById('shelfSat')) document.getElementById('shelfSat').addEventListener('click', onShelfClick);
+
+  /* ---- ring svg ---- */
+  function ring(pct) {
+    const r = 17, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
+    return `<svg class="unit-ring" width="44" height="44" viewBox="0 0 44 44">
+      <circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--bg3)" stroke-width="3.5"/>
+      <circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"
+        stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 22 22)"/>
+      <text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="var(--mono)" font-size="9" fill="var(--ink-mid)">${pct}%</text>
+    </svg>`;
+  }
+
+  /* ---- Destination B1 units (staged book) ---- */
+  function renderDestUnits() {
+    const D = VW.DESTINATION; if (!D) return;
+    document.querySelectorAll('#shelf .book, #shelfDest .book, #shelfSat .book').forEach(el => el.classList.toggle('current', !!el.dataset.dest));
+    const uh = document.getElementById('unitsHead'); if (uh) uh.textContent = D.title + ' · Units';
+    const ul = document.getElementById('unitsLabel'); if (ul) ul.textContent = D.level + ' · ' + D.units.length + ' units · 5 stages each';
+    document.getElementById('units').innerHTML = D.units.map(u => {
+      const done = D.stages.filter(s => { try { return localStorage.getItem('vw_dest_' + u.id + '_' + s.key) === '1'; } catch (e) { return false; } }).length;
+      const pct = Math.round(done / D.stages.length * 100);
+      return `<a class="unit sheen" href="destination.html?unit=${u.id}">
+        <div class="unit-top"><div>
+          <div class="unit-n">Unit ${String(u.n).padStart(2, '0')}</div>
+          <div class="unit-name">${VW.esc(u.name)}</div>
+          <div class="unit-sub">${D.count(u)} items · 5 stages</div>
+        </div>${ring(pct)}</div>
+        <div class="unit-foot">
+          <div class="unit-words"><span class="mini-prog"><i style="width:${pct}%"></i></span>${done}/${D.stages.length} stages</div>
+          <span class="unit-go">Open <span class="ar">→</span></span>
+        </div></a>`;
+    }).join('');
+  }
+
+  /* ---- units ---- */
+  function unitProgress(u) {
+    const done = u.words.filter(w => VW.isStudied(w.id)).length;
+    return { done, pct: Math.round((done / u.words.length) * 100) };
+  }
+  function renderUnits() {
+    const bk = VW.book();
+    const lvl = (bk.level || '').split(' ')[0] || '';
+    const uh = document.getElementById('unitsHead'); if (uh) uh.textContent = (bk.title || 'Book') + ' · Units';
+    const ul = document.getElementById('unitsLabel'); if (ul) ul.textContent = (bk.level || '') + ' · ' + bk.units.length + ' units';
+    document.querySelectorAll('#shelf .book, #shelfDest .book, #shelfSat .book').forEach(el => el.classList.toggle('current', el.dataset.book === bk.id));
+    document.getElementById('units').innerHTML = bk.units.map(u => {
+      const p = unitProgress(u);
+      return `<a class="unit sheen" href="study.html?book=${bk.id}&unit=${u.id}">
+        <div class="unit-top">
+          <div>
+            <div class="unit-n">Unit ${String(u.n).padStart(2,'0')}</div>
+            <div class="unit-name">${u.subtitle}</div>
+            <div class="unit-sub">${u.words.length} words · ${lvl}</div>
+          </div>
+          ${ring(p.pct)}
+        </div>
+        <div class="unit-foot">
+          <div class="unit-words"><span class="mini-prog"><i style="width:${p.pct}%"></i></span>${p.done}/${u.words.length}</div>
+          <span class="unit-go">Study <span class="ar">→</span></span>
+        </div>
+      </a>`;
+    }).join('');
+  }
+  function renderActive() {
+    if (VW.isDestActive && VW.isDestActive() && VW.DESTINATION) renderDestUnits();
+    else renderUnits();
+  }
+  renderActive();
+  document.addEventListener('vw:hydrated', renderActive);   // default to the last book opened (Essential or Destination)
+
+  /* ---- search across all words ---- */
+  const results = document.getElementById('results');
+  const browse = document.getElementById('browse');
+  const libCount = document.getElementById('libCount');
+  document.getElementById('libSearch').addEventListener('input', e => {
+    const raw = e.target.value.trim();
+    const q = raw.toLowerCase();
+    const qf = VW.fold(raw);
+    if (!qf) { results.classList.remove('show'); browse.classList.remove('hide'); libCount.textContent = ''; return; }
+    const matches = VW.ALL_WORDS.filter(w =>
+      VW.fold(w.word).includes(qf) || VW.fold(w.en).includes(qf) || VW.fold(w.uz).includes(qf));
+    libCount.textContent = matches.length;
+    browse.classList.add('hide');
+    results.classList.add('show');
+    results.innerHTML = matches.slice(0, 60).map(w => `
+      <a class="res" href="study.html?book=${w.bookId}&unit=${w.unitId}&word=${w.id}">
+        <span class="cefr ${w.cefr}">${w.cefr}</span>
+        <span class="rw">${VW.highlight(w.word, q)}</span>
+        <span class="rp">${VW.esc(w.pos)}</span>
+        <span class="rd"><span class="rd-en">${VW.highlight(w.en, q)}</span>${w.uz ? '<span class="rd-uz">' + VW.highlight(w.uz, q) + '</span>' : ''}</span>
+        <span class="ru">${VW.esc(w.unitName)} · ${VW.esc(w.unitN)}</span>
+      </a>`).join('') || '<div style="padding:40px;text-align:center;font-family:var(--serif);font-style:italic;font-size:20px;color:var(--ink-faint)">No words found.</div>';
+  });
+
+  VW.mountFooter();
+  }
+  }); /* end requireAuth guard */
+</script>
+</body>
+</html>
