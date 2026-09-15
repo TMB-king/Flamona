@@ -60,6 +60,8 @@ export interface VocabState {
   plan: string;
   theme: "light" | "dark";
   font: string;
+  /** interface language — "en" (default) or "uz" */
+  lang: "en" | "uz";
   name: string;
 }
 

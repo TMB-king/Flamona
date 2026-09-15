@@ -1,44 +1,58 @@
-# Flamona 2.0 — Next.js rebuild
+# Flamona · Lifelong Learning
 
-A from-scratch rebuild of Flamona as a modern **Next.js 14 (App Router) + TypeScript + Tailwind + Supabase** application, with an **evolved, still-monochrome** visual identity. Same product, same real data and backend — rebuilt at a higher level of craft.
+**An English-speaking world, built in Uzbekistan.** Live at [flamona.app](https://flamona.app).
 
-## See it first (no install)
-Open **`preview.html`** in any browser. It's a self-contained mock of the new landing page with working **dark-mode** and **typeface** toggles — the fastest way to feel the design.
+Flamona is not a course. It is a place to live in English every day: a road of lessons with games and chests, an AI tutor inside every lesson, a morning newspaper, live radio, an exam hall with our own IELTS papers, friends — and a clock that gives your days an order. Two interface languages (Uzbek and English), Uzbek patterns and culture at the centre.
 
-## Design evolution (modern, not colourful)
-- **Strictly monochrome.** The palette has no hue — only warm *paper* (`#fbfaf7`) and near-black *ink* (`#16161a`), plus a refined gray ramp. Dark mode is a deep, soft ink. The only non-neutrals are quiet success/danger tones reserved for quiz feedback.
-- **Typography, refreshed.** Display moves from Cormorant to **Fraunces** (an optical serif with more character at large sizes); text is **Inter**; labels use **JetBrains Mono**. Users can switch the global typeface live.
-- **Texture & motion.** A subtle paper-grain overlay, a masked grid field behind the hero, scroll-reveal animations, count-up stats, and an expand/flip interaction model. All motion respects `prefers-reduced-motion`.
-- **Token-driven.** Every colour, radius, shadow and font is a CSS variable mapped into Tailwind, so the whole system retints from one place.
+This folder is the whole product: **Next.js 15 (App Router) · React 19 · TypeScript (strict) · Tailwind · Supabase**. Current version: see `package.json` (`9.22.x`, September 2026).
 
-## Tech & architecture
-- **Next.js 14 App Router**, **React 18**, **TypeScript (strict)**, **Tailwind CSS**.
-- **Supabase** for auth (email + password), Postgres (RLS-protected `profiles` & `user_state`), avatar storage, and secure leaderboard/device RPCs — the *same* backend contract as the original build.
-- All product logic (XP & levels, daily streaks, Leitner spaced-repetition, bookmarks, 3-day trial / paywall, prefs, cloud sync) is ported into a typed React context: `src/lib/store.tsx`.
-- The real **800-word dataset** (Book 5 & Book 6, EN/UZ definitions, examples, CEFR) lives in `data/words.json`, typed through `src/lib/data.ts`.
+## What is inside
 
-## Pages
-`/` landing · `/auth` login+register · `/dashboard` · `/study` (reader + flashcards) · `/quiz` · `/review` (SRS) · `/library` · `/bookmarks` · `/achievements` · `/pricing` · `/profile` · `/admin` (owner-only).
+| Area | Route(s) | What it does |
+|---|---|---|
+| Landing, intro, placement | `/`, `/intro`, `/placement` | the manifesto, a placement test A1–C2 |
+| The Road | `/lessons`, `/lesson` | Lifelong Learning road — 89 lessons (A1–A2), a table + 3 games + 5 questions + a chest per stop, checkpoint tests |
+| Flamona AI | `/chat`, inside every lesson | three tiers (Fast · Wise · Genius), in Uzbek or English, aware of the learner's level, streak and last mistakes |
+| The Exam Hall | `/mock`, `/speaking`, `/write`, `/test` | our own IELTS papers: Reading, Listening (multi-voice AI audio), Speaking mock with an AI examiner, Writing coach with model answers |
+| The Newspaper, Cinema, Radio | `/lamp`, `/listening`, `/radio`, `/articles` | The Lamp (one issue every morning, three levels), listening videos with dictation, 25 live radio stations with subtitles, articles read aloud |
+| Words | `/study`, `/review`, `/quiz`, `/library`, `/bookmarks` | 800-word dataset (EN/UZ), Leitner spaced review, quizzes, native-speaker audio |
+| The Square | `/people`, `/messages`, `/u` | friends, messages, communities |
+| The Clock | `/clock` | Pomodoro, a countdown to your target, your life in weeks |
+| You | `/dashboard`, `/profile`, `/planning`, `/achievements`, `/pricing` | progress, streak, XP, plans (Free · Standard · Pro · Ultra) |
+| Owner | `/admin`, `/prt` | admin tools, the pitch deck |
+
+`/karaoke` and `/arena` exist in the tree but are archived and owner-gated; learners see them under `/soon`.
+
+## Architecture
+
+- **`src/app`** — routes. `(app)/` is the signed-in shell (sidebar, guards); `/clock`, `/lesson`, `/intro`, `/placement` sit outside it on purpose.
+- **`src/lib/store.tsx`** — the typed React context that owns auth, progress, XP/streak, spaced repetition, plans, prefs and cloud sync. Everything else reads it through `useVocab()`.
+- **`src/lib/progress.ts`** — where the learner stands on the road; localStorage answers instantly, Supabase (`road_progress`) keeps it safe and follows the account.
+- **`src/lib/i18n*`** — UI strings keyed by their English text, per-module dictionaries merged into one.
+- **`src/components`** — shell, guards, lesson exercises, the modules (`study/`, `speaking/`, `write/`, `radio/`, `listening/`, `mock/`, `articles/`, `chat/`).
+- **`supabase/schema.sql`** — tables, RLS policies and RPCs (`profiles`, `user_state`, `road_progress`, mocks, messages, `prt_stats`, `mark_email_verified`…). Storage buckets hold word audio, radio art and the release bundles.
+- **`data/words.json`** — the vocabulary dataset.
+
+Secrets never live in this repo. The browser only holds the Supabase publishable key (`NEXT_PUBLIC_*`); AI keys stay in Supabase edge functions.
 
 ## Run locally
+
 ```bash
 npm install
-cp .env.local.example .env.local   # already points at the original Supabase project
-npm run dev                         # http://localhost:3000
-```
-Production: `npm run build && npm start`.
-
-### Backend setup (only for a fresh Supabase project)
-The included `.env.local.example` already targets the original Flamona Supabase project, so auth and data work out of the box. To stand up your own: create a project, paste your URL + anon key into `.env.local`, then run **`supabase/schema.sql`** in the Supabase SQL editor (it creates the tables, RLS policies, leaderboard/device RPCs, the signup trigger and the `avatars` bucket).
-
-## Project structure
-```
-data/words.json          real 800-word dataset
-src/app/                  all routes (App Router)
-src/components/           Nav, Footer, WordCard, Speaker, Reveal, CountUp, Icons, Guard, Brand
-src/lib/                  store.tsx (logic+auth), data.ts, types.ts, audio.ts, supabase/client.ts
-supabase/schema.sql       Postgres schema + RLS + RPCs
-preview.html             no-build visual preview
+cp .env.local.example .env.local     # NEXT_PUBLIC_SUPABASE_URL / _ANON_KEY
+npm run dev                          # http://localhost:3000
+npm run typecheck && npm run build   # what CI would do
 ```
 
-> Note: this project was authored in an environment without npm registry access, so `npm install`/`npm run build` were not run here. Imports, exports, the data schema and structure were verified statically; run `npm install && npm run build` locally to produce the production bundle.
+## Deploy
+
+Production runs on Vercel. `setup.sh` is the install step: it downloads the release bundle (`build/fn-bundle.tar.gz` in Supabase Storage), unpacks it, checks a few invariants (archived modules still sealed, no preview hacks) and installs. A release is: bump `package.json`, build, bundle, upload, deploy.
+
+## House rules
+
+- Monochrome: paper and ink. One yellow strip (email verification) is the only colour, on purpose.
+- Never claim a feature that is not shipped; anything planned carries a date.
+- Only content we own or that is out of copyright goes in.
+- Numbers on the pitch deck are read from the database, never typed in.
+
+See `CONVENTIONS.md` for code conventions.

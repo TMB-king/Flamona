@@ -21,17 +21,17 @@ const config: Config = {
         bad: "var(--bad)",
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "serif"],
+        display: ["var(--font-heading,var(--font-display))", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
-      borderRadius: { sm: "8px", DEFAULT: "12px", lg: "18px", xl: "26px", "2xl": "34px" },
+      borderRadius: { sm: "3px", DEFAULT: "5px", lg: "8px", xl: "10px", "2xl": "14px" },
       boxShadow: {
-        soft: "0 1px 2px rgba(20,20,25,.04), 0 8px 24px -12px rgba(20,20,25,.12)",
-        lift: "0 2px 6px rgba(20,20,25,.05), 0 24px 60px -24px rgba(20,20,25,.22)",
+        soft: "0 1px 2px rgba(11,11,12,.05), 0 8px 24px rgba(11,11,12,.07)",
+        lift: "0 2px 4px rgba(11,11,12,.07), 0 18px 44px rgba(11,11,12,.13)",
       },
       letterSpacing: { tightest: "-.045em", label: ".16em" },
-      maxWidth: { wrap: "1140px", tight: "760px" },
+      maxWidth: { wrap: "1120px", tight: "760px" },
       keyframes: {
         "fade-up": { "0%": { opacity: "0", transform: "translateY(14px)" }, "100%": { opacity: "1", transform: "translateY(0)" } },
         "fade-in": { "0%": { opacity: "0" }, "100%": { opacity: "1" } },

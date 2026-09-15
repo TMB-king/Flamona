@@ -1,0 +1,43 @@
+# dependencies
+node_modules/
+flamona-next/node_modules/
+
+# build output
+.next/
+out/
+dist/
+flamona-next/.next/
+
+# environment / secrets — never commit these
+.env
+.env.*
+!.env.local.example
+*.pem
+
+# editor & OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.fuse_hidden*
+
+# stale local copies
+*.bak
+*.orig
+*~
+
+# deploy
+.vercel/
+.supabase/
+
+.vercel
+.env*
+_to_delete/
+
+# transfer archives, scratch and old code snapshots — never in git
+*.tar.gz
+*.zip
+Claude outputs/
+_archive/
+flamona-next/tsconfig.tsbuildinfo
+flamona-next/.env.production

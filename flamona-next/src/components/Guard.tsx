@@ -2,15 +2,15 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useVocab } from "@/lib/store";
+import Loader from "./Loader";
+import { SlowAuth } from "./GuestGuard";
 export default function Guard({ children }: { children: React.ReactNode }) {
-  const { ready, user } = useVocab();
+  const { ready, authKnown, authSlow, user } = useVocab();
   const router = useRouter();
-  useEffect(() => { if (ready && !user) router.replace("/auth"); }, [ready, user, router]);
+  /* never send anyone to /auth before the session is actually known */
+  useEffect(() => { if (authKnown && !user) router.replace("/auth?next=" + encodeURIComponent(typeof location !== "undefined" ? location.pathname : "/dashboard")); }, [authKnown, user, router]);
+  if (!user && !authKnown && authSlow) return <SlowAuth />;
   if (!ready || !user)
-    return (
-      <div className="min-h-[60vh] grid place-items-center">
-        <div className="label animate-pulse">Loading…</div>
-      </div>
-    );
+    return <Loader />;
   return <>{children}</>;
 }
