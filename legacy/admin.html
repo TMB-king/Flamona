@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flamona</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="app.css?v=fl17">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="guard.js?v=3" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var d=document.documentElement;if(localStorage.getItem('vw_theme')==='dark')d.classList.add('dark');}catch(e){}})();</script>
+<style>
+  body { background: var(--bg); }
+  .a-brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 19px; font-weight: 700; }
+  .a-brand em { font-family: var(--serif); font-style: normal; font-weight: 700; font-size: 1em; line-height: 1; letter-spacing: -.02em; }
+  .a-brand .logo { width: 30px; height: 30px; display: grid; place-items: center; flex: none; }
+  .a-brand small { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); border: 1px solid var(--border-dark); border-radius: 100px; padding: 3px 8px; }
+
+  /* login */
+  .login-box { max-width: 380px; margin: 10vh auto 0; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); padding: 32px 30px; }
+  .login-box h1 { font-family: var(--serif); font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+  .login-box p { font-size: 13px; color: var(--ink-muted); margin-bottom: 22px; }
+  .fld { margin-bottom: 14px; }
+  .fld label { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); display: block; margin-bottom: 6px; }
+  .fld input { width: 100%; background: var(--bg); border: 1.5px solid var(--border-dark); border-radius: 12px; padding: 13px 15px; font-size: 15px; color: var(--ink); outline: none; }
+  .fld input:focus { border-color: var(--ink); }
+  .err { color: var(--danger); font-family: var(--mono); font-size: 12px; min-height: 16px; margin: 4px 0 10px; }
+
+  /* layout: left sidebar + main */
+  .a-shell { display: flex; align-items: flex-start; min-height: 100vh; }
+  .a-side { width: 236px; flex: none; border-right: 1px solid var(--border); background: var(--surface); padding: 22px 16px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; }
+  .a-side .a-brand { margin-bottom: 22px; padding: 0 6px; }
+  .side-label { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); padding: 12px 12px 6px; }
+  .a-nav { display: flex; flex-direction: column; gap: 3px; }
+  .tab { width: 100%; text-align: left; display: flex; align-items: center; gap: 11px; padding: 11px 14px; border: none; background: none; border-radius: 11px; font-family: var(--sans); font-size: 14.5px; font-weight: 500; color: var(--ink-mid); cursor: pointer; transition: all .15s; }
+  .tab:hover { background: var(--bg2); color: var(--ink); }
+  .tab.active { background: var(--ink); color: var(--accent-inv); }
+  .tab .ic { width: 20px; text-align: center; font-size: 13px; opacity: .85; }
+  .side-logout { margin-top: auto; }
+  .a-main { flex: 1; min-width: 0; padding: 26px clamp(18px, 3vw, 38px) 70px; }
+  .a-head { font-family: var(--serif); font-size: 26px; font-weight: 700; margin-bottom: 20px; }
+  .a-note { color: var(--ink-mid); font-size: 14px; line-height: 1.6; max-width: 72ch; margin: -10px 0 20px; }
+  .tab-count { display: inline-block; min-width: 18px; padding: 1px 6px; margin-left: 6px; border-radius: 100px;
+               background: var(--ink); color: var(--accent-inv); font-family: var(--mono); font-size: 10px; line-height: 16px; text-align: center; }
+  .tr-who { display: flex; flex-direction: column; gap: 2px; }
+  .tr-who b { font-weight: 600; }
+  .tr-who span { color: var(--ink-faint); font-size: 12px; font-family: var(--mono); }
+  .tr-about { color: var(--ink-mid); font-size: 13px; max-width: 42ch; }
+
+  .stat-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .stat { flex: 1; min-width: 130px; border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; background: var(--surface); }
+  .stat b { font-family: var(--serif); font-size: 28px; font-weight: 700; display: block; line-height: 1; }
+  .stat span { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-muted); margin-top: 6px; display: block; }
+
+  .a-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .a-search { flex: 1; min-width: 180px; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 15px; font-size: 14px; color: var(--ink); outline: none; }
+  .a-search:focus { border-color: var(--ink); }
+  .a-sort { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink); outline: none; cursor: pointer; }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; }
+  table { width: 100%; border-collapse: collapse; min-width: 680px; }
+  th { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13.5px; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  td .nm { font-weight: 600; }
+  td .em { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
+  .pill-state { font-family: var(--mono); font-size: 10px; letter-spacing: .04em; padding: 3px 9px; border-radius: 100px; border: 1px solid var(--border-dark); color: var(--ink-mid); }
+  .pill-state.on { background: var(--ink); color: var(--accent-inv); border-color: var(--ink); }
+  .pill-state.ban { background: #f6e9ec; color: #8a2f4a; border-color: #a84a5e; }
+  html.dark .pill-state.ban { background: #2a1c20; color: #e09aab; }
+  .row-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mini { font-family: var(--mono); font-size: 11px; border: 1px solid var(--border-dark); border-radius: 8px; padding: 6px 10px; background: var(--bg); color: var(--ink-mid); cursor: pointer; white-space: nowrap; }
+  .mini:hover { border-color: var(--ink); color: var(--ink); }
+  .mini.danger { color: #a84a5e; border-color: #a84a5e; }
+  .mini.cur { background: var(--ink); color: var(--accent-inv); border-color: var(--ink); opacity: 1; cursor: default; }
+  .mini[disabled] { opacity: 1; }
+  .empty { padding: 40px; text-align: center; color: var(--ink-muted); font-family: var(--mono); font-size: 13px; }
+  .hide { display: none !important; }
+
+  @media (max-width: 720px) {
+    .a-shell { flex-direction: column; }
+    .a-side { width: 100%; height: auto; position: static; flex-direction: column; border-right: none; border-bottom: 1px solid var(--border); padding: 14px; }
+    .side-label { display: none; }
+    .a-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tab { width: auto; padding: 9px 14px; }
+    .side-logout { margin-top: 12px; align-self: flex-start; }
+    .a-main { padding: 20px 16px 60px; }
+  }
+</style>
+<script src="logo.js?v=4" defer></script>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="login">
+    <div class="login-box">
+      <h1>Admin access</h1>
+      <p>Sign in with your own Flamona account. The panel opens only for accounts marked as owners.</p>
+      <div class="fld"><label>Email</label><input id="aEmail" type="email" placeholder="you@example.com" autocomplete="username"></div>
+      <div class="fld"><label>Password</label><input id="aPass" type="password" placeholder="Your Flamona password" autocomplete="current-password"></div>
+      <div class="err" id="aErr"></div>
+      <button class="btn btn-primary" id="aLogin" style="width:100%">Enter</button>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <div id="panel" class="hide">
+    <div class="a-shell">
+      <aside class="a-side">
+        <div class="a-brand"><span class="logo"><img class="brandlogo" src="logo.png?v=3" alt="Flamona"></span> <em>Flamona</em> <small>Admin</small></div>
+        <div class="side-label">Manage</div>
+        <nav class="a-nav">
+          <button class="tab active" data-tab="users"><span class="ic">◍</span> Users</button>
+          <button class="tab" data-tab="notify"><span class="ic">✉</span> Announcements</button>
+          <button class="tab" data-tab="gifts"><span class="ic">❖</span> Gifts</button>
+          <button class="tab" data-tab="teachers"><span class="ic">◈</span> Teachers <span class="tab-count" id="trCount" hidden>0</span></button>
+          <button class="tab" data-tab="devices"><span class="ic">▢</span> Devices</button>
+          <button class="tab" data-tab="articles"><span class="ic">▤</span> Articles</button>
+          <button class="tab" data-tab="listening"><span class="ic">▶</span> Listening</button>
+          <button class="tab" data-tab="pvideo"><span class="ic">▷</span> Product video</button>
+        </nav>
+        <button class="mini danger side-logout" id="aLogout">→ Log out</button>
+      </aside>
+
+      <main class="a-main">
+        <div class="stat-row">
+          <div class="stat"><b id="stUsers">0</b><span>Users</span></div>
+          <div class="stat"><b id="stPro">0</b><span>Premium</span></div>
+          <div class="stat"><b id="stBanned">0</b><span>Suspended</span></div>
+          <div class="stat"><b id="stDevices">0</b><span>Devices</span></div>
+        </div>
+
+        <!-- USERS -->
+        <div id="tabUsers">
+          <div class="a-head">Users</div>
+          <div class="a-tools">
+            <input class="a-search" id="uSearch" placeholder="Search by name or email…">
+            <select class="a-sort" id="uSort">
+              <option value="new">Newest first</option>
+              <option value="old">Oldest first</option>
+              <option value="level">Highest level</option>
+              <option value="plan">Premium first</option>
+              <option value="name">Name (A–Z)</option>
+            </select>
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>User</th><th>Level</th><th>Plan</th><th>Status</th><th>Access</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="uBody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+          </table></div>
+        </div>
+
+        <!-- NOTIFY -->
+        <div id="tabNotify" class="hide">
+          <div class="a-head">Announcements</div>
+          <div style="border:1px solid var(--border);border-radius:16px;padding:20px;background:var(--surface);margin-bottom:18px">
+            <div class="fld"><label>Title</label><input id="anTitle" placeholder="Announcement title" autocomplete="off"></div>
+            <div class="fld"><label>Message</label><textarea id="anText" rows="3" placeholder="Write a message to all users…" style="width:100%;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none;resize:vertical"></textarea></div>
+            <button class="btn btn-primary" id="anPost">Post to all users</button>
+            <span class="err" id="anMsg" style="margin-left:12px"></span>
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Title</th><th>Message</th><th>Posted</th><th>Actions</th></tr></thead>
+            <tbody id="anList"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+          </table></div>
+        </div>
+
+        <!-- ARTICLES -->
+        <div id="tabArticles" class="hide">
+          <div class="a-head">Articles</div>
+          <div style="border:1px solid var(--border);border-radius:16px;padding:16px 20px;background:var(--surface);margin-bottom:18px;max-width:780px">
+            <div class="fld" style="margin-bottom:0"><label>Claude API key — for AI word meanings (stored securely, server-only)</label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                <input id="aiKey" type="password" placeholder="sk-ant-…" autocomplete="off" style="flex:1;min-width:220px;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+                <button class="mini" id="aiKeySave" type="button">Save key</button>
+                <span class="em" id="aiKeyMsg" style="white-space:normal"></span>
+              </div>
+            </div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:16px;padding:20px;background:var(--surface);margin-bottom:18px;max-width:780px">
+            <input type="hidden" id="arId">
+            <div class="fld"><label>Title</label><input id="arTitle" placeholder="Article title" autocomplete="off"></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <div class="fld" style="flex:1;min-width:150px"><label>Topic</label><input id="arCat" placeholder="e.g. Science" autocomplete="off"></div>
+              <div class="fld" style="flex:1;min-width:150px"><label>Level</label>
+                <select id="arLevel" style="width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+                  <option>Beginner</option><option selected>Intermediate</option><option>Advanced</option>
+                </select>
+              </div>
+              <div class="fld" style="width:120px"><label>Read (min)</label><input id="arMins" type="number" min="1" value="3" style="width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none"></div>
+            </div>
+            <div class="fld"><label>Short excerpt</label><textarea id="arExcerpt" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none;resize:vertical"></textarea></div>
+            <div class="fld"><label>Body</label>
+              <textarea id="arBody" rows="12" placeholder="Write the article…" style="width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:14px;line-height:1.6;color:var(--ink);outline:none;resize:vertical"></textarea>
+              <div class="em" style="margin-top:6px;white-space:normal;line-height:1.6">Blank line = new paragraph · <b>## Heading</b> = section title · <b>&gt; Tip text</b> = tip box · <b>img: https://…</b> = image</div>
+            </div>
+            <div class="fld"><label>Add image (upload from your computer)</label>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <input type="file" id="arImg" accept="image/*" style="font-size:13px;color:var(--ink)">
+                <button class="mini" id="arImgUp" type="button">Upload &amp; insert</button>
+                <span class="em" id="arImgMsg" style="white-space:normal"></span>
+              </div>
+              <div class="em" style="margin-top:6px">The image is inserted into the Body as an <b>img:</b> line at the top — move that line where you want it.</div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <button class="btn btn-primary" id="arSave">Save article</button>
+              <button class="mini" id="arNew">New / clear</button>
+              <span class="err" id="arMsg"></span>
+            </div>
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Title</th><th>Topic</th><th>Level</th><th>Min</th><th>Actions</th></tr></thead>
+            <tbody id="arList"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+          </table></div>
+        </div>
+
+        <!-- LISTENING -->
+        <div id="tabListening" class="hide">
+          <div class="a-head">Listening videos</div>
+
+          <div style="border:1px solid var(--border);border-radius:16px;padding:20px;background:var(--surface);margin-bottom:18px;max-width:780px">
+            <div class="fld"><label>Add from YouTube</label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                <input id="lvYtUrl" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" style="flex:1;min-width:240px;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+                <select id="lvYtLevel" style="background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+                  <option>Beginner</option><option selected>Intermediate</option><option>Advanced</option>
+                </select>
+                <button class="btn btn-primary" id="lvYtAdd" type="button">Add video</button>
+              </div>
+              <div class="em" style="margin-top:6px;white-space:normal">The title is read from YouTube automatically. The time-synced transcript is built from the video's captions in the background.</div>
+              <span class="err" id="lvYtMsg" style="display:block;margin-top:6px"></span>
+            </div>
+          </div>
+
+          <div style="border:1px solid var(--border);border-radius:16px;padding:20px;background:var(--surface);margin-bottom:18px;max-width:780px">
+            <div class="fld"><label>Upload a video file</label>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+                <input id="lvUpTitle" placeholder="Video title" autocomplete="off" style="flex:1;min-width:200px;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+                <select id="lvUpLevel" style="background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+                  <option>Beginner</option><option selected>Intermediate</option><option>Advanced</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <input type="file" id="lvUpFile" accept="video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/wav" style="font-size:13px;color:var(--ink)">
+                <button class="btn btn-primary" id="lvUpBtn" type="button">Upload</button>
+                <span class="em" id="lvUpMsg" style="white-space:normal"></span>
+              </div>
+              <div class="em" style="margin-top:6px;white-space:normal">MP4 or WebM up to 50 MB works best. After upload the transcript is generated with Google speech-to-text.</div>
+            </div>
+          </div>
+
+          <div style="border:1px solid var(--border);border-radius:16px;padding:20px;background:var(--surface);margin-bottom:18px;max-width:780px">
+            <div class="fld"><label>Upload an AUDIO (Transcript / dictation section)</label>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+                <input id="lvAuTitle" placeholder="Audio title" autocomplete="off" style="flex:1;min-width:200px;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+                <select id="lvAuLevel" style="background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+                  <option>Easy</option><option selected>Middle</option><option>Hard</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <input type="file" id="lvAuFile" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,.mp3,.m4a,.wav,.ogg" style="font-size:13px;color:var(--ink)">
+                <button class="btn btn-primary" id="lvAuBtn" type="button">Upload audio</button>
+                <span class="em" id="lvAuMsg" style="white-space:normal"></span>
+              </div>
+              <div class="em" style="margin-top:6px;white-space:normal">MP3 / M4A / WAV up to ~50 MB, ideally around 5 minutes. It appears only in the Transcript (dictation) section with Easy / Middle / Hard levels. The transcript is generated with speech-to-text after upload.</div>
+            </div>
+          </div>
+
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Title</th><th>Source</th><th>Level</th><th>Length</th><th>Transcript</th><th>Actions</th></tr></thead>
+            <tbody id="lvList"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+          </table></div>
+        </div>
+
+        <!-- PRODUCT VIDEO -->
+        <div id="tabPvideo" class="hide">
+          <div class="a-head">Product video</div>
+          <p class="a-note">One YouTube link, shown on <b>/product-video</b>. That page is open to everyone — a visitor
+            who has never signed up can watch it, which is what makes it usable in an advert. Paste a link here to publish it,
+            paste a different one to replace it, or remove it and the page politely says the video is not up yet.</p>
+
+          <div style="border:1px solid var(--border);border-radius:16px;padding:20px;background:var(--surface);margin-bottom:18px;max-width:780px">
+            <div class="fld"><label>YouTube link</label>
+              <input id="pvUrl" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" style="width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+              <div class="em" style="margin-top:6px;white-space:normal">A watch link, a youtu.be link, a Shorts link or an embed link — any of them work.</div>
+            </div>
+            <div class="fld"><label>Headline (optional)</label>
+              <input id="pvTitleIn" placeholder="See Flamona in motion" autocomplete="off" style="width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+            </div>
+            <div class="fld"><label>Text under the headline (optional)</label>
+              <textarea id="pvDescIn" rows="3" placeholder="One or two lines about what the video shows…" style="width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none;resize:vertical"></textarea>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <button class="btn btn-primary" id="pvSave" type="button">Save video</button>
+              <a class="mini" id="pvOpen" href="product-video.html" target="_blank" rel="noopener">Open the page ↗</a>
+              <button class="mini danger" id="pvDelete" type="button">Remove video</button>
+              <span class="err" id="pvMsg"></span>
+            </div>
+          </div>
+
+          <div id="pvCurrent" style="border:1px solid var(--border);border-radius:16px;padding:20px;background:var(--surface);max-width:780px">
+            <div class="em" style="margin-bottom:10px">Live right now</div>
+            <div id="pvCurrentBody" class="empty" style="padding:20px">Loading…</div>
+          </div>
+        </div>
+
+        <!-- GIFTS -->
+        <div id="tabGifts" class="hide">
+          <div class="a-head">Send a gift</div>
+          <div style="border:1px solid var(--border);border-radius:16px;padding:20px;background:var(--surface);margin-bottom:18px;max-width:620px">
+            <div class="fld"><label>Recipients</label>
+              <div id="giftMode" style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="mini cur" data-gmode="random">Random users</button>
+                <button type="button" class="mini" data-gmode="select">Hand-pick users</button>
+              </div>
+            </div>
+            <div class="fld" id="giftRandomWrap"><label>How many random users?</label>
+              <input id="giftCount" type="number" min="1" max="500" value="10" style="width:140px;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+            </div>
+            <div class="fld hide" id="giftSelectWrap"><label>Choose users</label>
+              <input id="giftSearch" placeholder="Search by name or email…" autocomplete="off" style="width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+              <div id="giftUserList" style="max-height:230px;overflow:auto;border:1px solid var(--border);border-radius:12px;margin-top:8px"></div>
+              <div class="em" id="giftSelCount" style="margin-top:6px">0 selected</div>
+            </div>
+            <div class="fld"><label>Gift type</label>
+              <select id="giftType" style="width:220px;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+                <option value="xp">XP points</option>
+                <option value="standard">Standard plan</option>
+                <option value="ultra">Ultra plan</option>
+              </select>
+            </div>
+            <div class="fld" id="giftAmountWrap"><label>XP amount</label>
+              <input id="giftAmount" type="number" min="0" max="100000" value="500" style="width:160px;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+            </div>
+            <div class="fld"><label>Message (optional)</label>
+              <textarea id="giftMsg" rows="3" placeholder="A note to attach to the gift…" style="width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none;resize:vertical"></textarea>
+            </div>
+            <button class="btn btn-primary" id="giftSend">Send gift</button>
+            <span class="err" id="giftStatus" style="margin-left:12px"></span>
+          </div>
+
+          <div class="a-head" style="margin-top:26px">Plan &amp; Speaking minutes</div>
+          <div class="fld"><label>User email</label>
+            <input id="pmEmail" placeholder="user@email.com" autocomplete="off" style="width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+          </div>
+          <div class="fld"><label>Set plan</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <select id="pmPlan" style="width:180px;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+                <option value="free">Free</option><option value="standard">Standard</option><option value="pro">Pro</option><option value="ultra">Ultra</option><option value="vip">VIP</option>
+              </select>
+              <button class="btn btn-primary" id="pmSetPlan">Set plan</button>
+            </div>
+          </div>
+          <div class="fld"><label>Add Speaking minutes (extra)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <input id="pmMinutes" type="number" min="1" max="1000" value="30" style="width:140px;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--border-dark);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);outline:none">
+              <button class="btn btn-primary" id="pmAddMin">Add minutes</button>
+            </div>
+          </div>
+          <span class="err" id="pmStatus"></span>
+        </div>
+
+        <!-- TEACHERS -->
+        <div id="tabTeachers" class="hide">
+          <div class="a-head">Teacher requests</div>
+          <p class="a-note">Anyone can tick &ldquo;teacher&rdquo; during onboarding, but nothing happens until you approve it here.
+            An approved account can open classes, publish material to them and spend four AI vocabulary books a week.</p>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Person</th><th>Teaching</th><th>Asked</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="trBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+          </table></div>
+        </div>
+
+        <!-- DEVICES -->
+        <div id="tabDevices" class="hide">
+          <div class="a-head">Devices</div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Device ID</th><th>Accounts</th><th>Status</th><th>First seen</th><th>Actions</th></tr></thead>
+            <tbody id="dBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+          </table></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vw-config.js"></script>
+<script src="admin.js?v=pv1"></script>
+</body>
+</html>

@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Flamona — Speaking Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css?v=fl17">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<!-- theme init (same as every Flamona page) -->
+<script>(function(){try{var d=document.documentElement,s=d.style;if(localStorage.getItem('vw_theme')==='dark')d.classList.add('dark');var f=localStorage.getItem('vw_font'),M={inter:["'Inter',system-ui,sans-serif","Inter:wght@300..700"],system:["system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",0],serif:["'Lora',Georgia,serif","Lora:wght@400..600"],rounded:["'Nunito','Segoe UI',sans-serif","Nunito:wght@400..700"],montserrat:["'Montserrat',system-ui,sans-serif","Montserrat:wght@400..700"]};if(f&&M[f]){s.setProperty('--sans',M[f][0]);s.setProperty('--serif',M[f][0]);s.setProperty('--mono',M[f][0]);if(M[f][1]){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+M[f][1]+'&display=swap';document.head.appendChild(l);}}}catch(e){}})();</script>
+<style>
+  * { font-family:var(--sans); box-sizing:border-box; }
+  html, body { background:var(--bg); color:var(--ink); }
+  body { margin:0; min-height:100vh; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+
+  /* band tokens: score severity (red / amber / green) */
+  :root { --band-lo:#b8483f; --band-mid:#b9812c; --band-hi:#3c7a4e; }
+  html.dark { --band-lo:#e08a82; --band-mid:#e0b45a; --band-hi:#6fbf86; }
+  .band-lo { color:var(--band-lo); } .band-mid { color:var(--band-mid); } .band-hi { color:var(--band-hi); }
+
+  /* category tokens: one identity colour per skill */
+  :root { --c-fluency:#4f6df5; --c-lexical:#a855f7; --c-grammar:#e08a2e; --c-pronunciation:#14b8a6; }
+  html.dark { --c-fluency:#8ea0ff; --c-lexical:#cf9bfb; --c-grammar:#f5ab5c; --c-pronunciation:#5fd8cb; }
+
+  a { text-decoration:none; color:inherit; }
+  button { font:inherit; color:inherit; background:none; border:none; cursor:pointer; }
+  :focus-visible { outline:2px solid var(--ink); outline-offset:2px; border-radius:6px; }
+
+  /* =====================================================================
+     TOP BAR
+     ===================================================================== */
+  /* the shared Flamona nav (nav.js) sits on top; the report toolbar docks right under it */
+  :root { --nav-h:0px; --top-h:60px; }
+  /* report page: shared Flamona nav & Author fab are never shown */
+  body > .nav, .vw-author-fab, #vwAuthorFab, .author-fab { display:none !important; }
+  body.vw-has-nav { --nav-h:0px; }
+  .rp-top { position:sticky; top:var(--nav-h); z-index:60; border-bottom:1px solid var(--border);
+    background:color-mix(in srgb, var(--bg) 84%, transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+  .rp-top-in { max-width:1720px; margin:0 auto; height:var(--top-h); display:flex; align-items:center; gap:12px; padding:0 36px; }
+  .rp-back { display:inline-flex; align-items:center; gap:9px; font-weight:600; font-size:15.5px; color:var(--ink-mid);
+    padding:10px 12px 10px 4px; border-radius:100px; transition:color .15s, transform .12s; }
+  .rp-back:hover { color:var(--ink); transform:translateX(-3px); }
+  .rp-crumb { font-weight:600; font-size:15.5px; color:var(--ink); padding-left:12px; border-left:1px solid var(--border); }
+  .rp-top-spring { flex:1; }
+  .rp-ic { width:42px; height:42px; display:grid; place-items:center; border-radius:100px; border:1px solid var(--border);
+    background:var(--surface); transition:background .15s, border-color .15s, transform .1s; }
+  .rp-ic:hover { background:var(--bg2); border-color:var(--border-dark); }
+  .rp-ic:active { transform:scale(.9); }
+  .rp-ic svg { width:19px; height:19px; }
+  .rp-ic .moon { display:none; } html.dark .rp-ic .sun { display:none; } html.dark .rp-ic .moon { display:block; }
+  .rp-share-btn { display:inline-flex; align-items:center; gap:9px; font-weight:600; font-size:15.5px;
+    background:var(--ink); color:var(--accent-inv); padding:12px 24px; border-radius:100px; margin-left:6px;
+    transition:transform .12s, opacity .15s; }
+  .rp-share-btn:hover { opacity:.88; }
+  .rp-share-btn:active { transform:scale(.96); }
+  .rp-share-btn svg { width:16px; height:16px; }
+
+  /* =====================================================================
+     HERO: score dial + summary
+     ===================================================================== */
+  /* shrink the whole report a little (uniform, keeps sticky header/tabs aligned) */
+  #shell { zoom: 0.9; }
+  .rp-wrap { max-width:1280px; margin:0 auto; padding:56px 36px 140px; }
+  .rp-hero { display:grid; grid-template-columns:288px minmax(0,1fr); gap:24px 64px; align-items:center; margin-bottom:26px; }
+
+  .rp-dial { position:relative; width:288px; height:288px; }
+  .rp-dial svg { position:relative; width:100%; height:100%; display:block; transform:rotate(-90deg); }
+  .rp-dial .track { fill:none; stroke:var(--bg3); stroke-width:13; }
+  .rp-dial .arc { fill:none; stroke:currentColor; stroke-width:13; stroke-linecap:round;
+    transition:stroke-dashoffset 1.2s cubic-bezier(.25,.9,.3,1); }
+  .rp-dial-in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  .rp-dial-num { font-family:var(--serif); font-size:76px; font-weight:700; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums; }
+  .rp-dial-of { font-family:var(--mono); font-size:14.5px; color:var(--ink-muted); }
+  .rp-dial-lbl { font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-muted); margin-top:7px; }
+
+  .rp-h1 { font-family:var(--serif); font-size:46px; font-weight:700; letter-spacing:-.03em; line-height:1.05; margin:0 0 16px; }
+  .rp-meta { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:20px; }
+  .rp-chip { display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:500; color:var(--ink-mid);
+    border:1px solid var(--border); background:var(--surface); border-radius:100px; padding:8px 16px; }
+  .rp-chip.goal { border-style:dashed; border-color:var(--border-dark); color:var(--ink); font-weight:600; }
+  .rp-chip.goal b { font-variant-numeric:tabular-nums; }
+  .rp-quote { position:relative; border:1px solid var(--border); background:var(--surface); border-radius:var(--r-xl); padding:22px 26px; }
+  .rp-quote p { margin:0; font-size:17px; line-height:1.66; color:var(--ink); }
+  .rp-quote footer { margin-top:12px; font-family:var(--mono); font-size:11.5px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-muted); }
+
+  /* recording strip */
+  .rp-rec { display:flex; align-items:center; gap:14px; flex-wrap:wrap; border:1px solid var(--border); border-radius:var(--r-xl);
+    padding:16px 22px; margin:6px 0 8px; font-size:15px; color:var(--ink-mid); background:var(--surface); }
+  .rp-rec .grow { flex:1; min-width:150px; line-height:1.5; }
+  .rp-rec .grow b { color:var(--ink); font-weight:600; }
+  .rp-btn { font-weight:600; font-size:14.5px; padding:9px 17px; border-radius:100px; border:1px solid var(--border-dark);
+    background:var(--surface); color:var(--ink); transition:background .15s, transform .1s, border-color .15s; }
+  .rp-btn:hover { background:var(--bg2); border-color:var(--ink); } .rp-btn:active { transform:scale(.96); }
+  .rp-btn:disabled { opacity:.55; cursor:default; }
+  .rp-rec audio { width:100%; margin-top:10px; height:44px; border-radius:10px; }
+  html.dark .rp-rec audio { color-scheme:dark; }
+
+  /* =====================================================================
+     TABS
+     ===================================================================== */
+  .rp-tabs { position:sticky; top:calc(var(--nav-h) + var(--top-h)); z-index:50; padding:16px 0 20px; display:flex; justify-content:center;
+    background:color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  .rp-tabbar { position:relative; display:inline-flex; gap:4px; padding:6px; border:1px solid var(--border); border-radius:100px; background:var(--bg2);
+    max-width:100%; overflow-x:auto; scrollbar-width:none; }
+  .rp-tabbar::-webkit-scrollbar { display:none; }
+  .rp-tab { position:relative; z-index:1; flex:none; font-size:15.5px; font-weight:600; color:var(--ink-muted);
+    padding:11px 26px; border-radius:100px; transition:color .18s; white-space:nowrap; }
+  .rp-tab:hover { color:var(--ink); }
+  .rp-tab[aria-selected="true"] { color:var(--ink); }
+  .rp-tab-ind { position:absolute; z-index:0; top:6px; bottom:6px; left:0; width:0; border-radius:100px;
+    background:var(--surface); border:1px solid var(--border-dark);
+    transition:transform .3s cubic-bezier(.3,.9,.3,1), width .3s cubic-bezier(.3,.9,.3,1); }
+
+  .rp-panel { display:none; }
+  .rp-panel.on { display:block; animation:rpIn .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes rpIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+  .rp-sec-h { display:flex; align-items:baseline; justify-content:space-between; gap:14px; margin:40px 0 18px; }
+  .rp-sec-h:first-child { margin-top:8px; }
+  .rp-sec-h h2 { font-family:var(--serif); font-size:25px; font-weight:700; letter-spacing:-.02em; margin:0; }
+  .rp-sec-link { font-size:13.5px; font-weight:600; color:var(--ink-mid); border:1px solid var(--border); border-radius:100px; padding:7px 14px;
+    background:var(--surface); transition:border-color .15s, background .15s; }
+  .rp-sec-link:hover { border-color:var(--border-dark); background:var(--bg2); }
+
+  /* =====================================================================
+     CRITERIA CARDS (gauges)
+     ===================================================================== */
+  .rp-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:760px){ .rp-grid { grid-template-columns:1fr; } }
+  .rp-crit { border:1px solid var(--border); border-radius:var(--r-xl); background:var(--surface); padding:24px 26px;
+    opacity:0; transform:translateY(14px);
+    transition:opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1), border-color .18s; }
+  .rp-crit.in { opacity:1; transform:none; }
+  .rp-crit.in:hover { border-color:var(--border-dark); }
+  .rp-crit-top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+  .rp-crit-name { display:inline-flex; align-items:center; gap:9px; font-size:17.5px; font-weight:600; letter-spacing:-.005em; padding-top:8px; }
+  .rp-crit-dot { width:9px; height:9px; border-radius:50%; flex:none; }
+  .rp-gauge { position:relative; width:104px; flex:none; }
+  .rp-gauge svg { display:block; width:100%; height:auto; overflow:visible; }
+  .rp-gauge .g-track { fill:none; stroke:var(--bg3); stroke-width:9; stroke-linecap:round; }
+  .rp-gauge .g-arc { fill:none; stroke:currentColor; stroke-width:9; stroke-linecap:round;
+    transition:stroke-dashoffset 1s cubic-bezier(.25,.9,.3,1); }
+  .rp-gauge-num { position:absolute; left:0; right:0; bottom:0; text-align:center; font-family:var(--serif);
+    font-size:21px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .rp-crit-sum { font-size:16.5px; color:var(--ink-mid); line-height:1.64; margin:12px 0 0; }
+  .mk-tags { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .mk-tag { font-size:14.5px; line-height:1.55; padding:10px 17px; border-radius:16px; border:1px solid var(--border);
+    color:var(--ink-mid); background:var(--bg2); max-width:100%; }
+  .mk-tag.good { color:var(--ink-mid); }
+  .mk-tag.bad  { color:var(--ink-mid); }
+
+  .rp-issue { border-top:1px solid var(--border); padding-top:13px; margin-top:14px; }
+  .rp-issue .said { display:inline-block; font-size:15.5px; color:var(--band-lo); text-decoration:line-through; text-decoration-thickness:1px; }
+  .rp-issue .fix { position:relative; font-size:16.5px; color:var(--ink); font-weight:600; margin-top:8px; padding-left:22px; line-height:1.52; }
+  .rp-issue .fix::before { content:'→'; position:absolute; left:0; top:0; color:var(--band-hi); font-weight:700; }
+  .rp-issue .why { font-size:15px; color:var(--ink-muted); margin-top:6px; line-height:1.58; }
+
+  /* =====================================================================
+     PRACTICE: vocab chips, reveal-the-fix mistakes, action plan
+     ===================================================================== */
+  /* vocabulary word list — the same rich accordion as the Study page word list, with extra detail */
+  /* single column list */
+  .rp-words { display:flex; flex-direction:column; gap:12px; margin-bottom:18px; }
+  .rp-wcol { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  /* keep the practice lists a bit narrower and centred (trimmed on both sides) */
+  #tab-practice { max-width:960px; margin-left:auto; margin-right:auto; }
+  .rp-word { border:1px solid var(--border); border-radius:16px; background:var(--surface); overflow:hidden; transition:border-color .2s, box-shadow .2s; }
+  .rp-word:hover { border-color:var(--border-dark); }
+  .rp-word-top { display:flex; align-items:center; gap:14px; padding:16px 20px; cursor:pointer; user-select:none; }
+  .rp-word-num { flex-shrink:0; width:32px; height:32px; border-radius:9px; background:var(--bg2); display:grid; place-items:center; font-family:var(--mono); font-size:10px; color:var(--ink-faint); transition:all .2s; }
+  .rp-word.open .rp-word-num { background:var(--ink); color:var(--accent-inv); }
+  .rp-word-main { flex:1; min-width:0; }
+  .rp-word-w { font-family:var(--serif); font-size:22px; font-weight:700; letter-spacing:-.02em; line-height:1.1; overflow-wrap:anywhere; }
+  .rp-word-pos { font-family:var(--mono); font-style:italic; font-size:10px; color:var(--ink-faint); margin-top:2px; }
+  .rp-word-cefr { font-family:var(--mono); font-size:9px; letter-spacing:.05em; border:1px solid var(--border-dark); border-radius:100px; padding:3px 8px; color:var(--ink-muted); flex:none; }
+  .rp-word-chev { color:var(--ink-faint); font-size:12px; transition:transform .3s; flex:none; }
+  .rp-word.open .rp-word-chev { transform:rotate(180deg); }
+  .rp-word-collapse { display:grid; grid-template-rows:0fr; transition:grid-template-rows .32s cubic-bezier(.4,0,.2,1); }
+  .rp-word.open .rp-word-collapse { grid-template-rows:1fr; }
+  .rp-word-collapse > div { overflow:hidden; }
+  .rp-word-inner { padding:4px 20px 18px; }
+  .rp-word-tools { display:flex; align-items:center; gap:9px; margin-bottom:14px; }
+  .rp-word-speak { width:36px; height:36px; border-radius:50%; border:1px solid var(--border-dark); background:var(--bg); color:var(--ink-mid); cursor:pointer; display:grid; place-items:center; transition:all .16s; flex:none; }
+  .rp-word-speak:hover { border-color:var(--ink); color:var(--ink); transform:scale(1.06); }
+  .rp-word-speak.speaking { background:var(--ink); border-color:var(--ink); color:var(--accent-inv); animation:rpPulseRing 1.1s ease-out infinite; }
+  @keyframes rpPulseRing { 0%{ box-shadow:0 0 0 0 color-mix(in srgb,var(--ink) 40%, transparent); } 70%{ box-shadow:0 0 0 8px transparent; } 100%{ box-shadow:0 0 0 0 transparent; } }
+  .rp-word-ipatag { font-family:var(--mono); font-size:12px; color:var(--ink-muted); border:1px solid var(--border-dark); border-radius:100px; padding:7px 14px; }
+  .rp-word-lbl { font-family:var(--mono); font-size:10px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-muted); margin:15px 0 6px; }
+  .rp-word-def { font-size:15.5px; line-height:1.55; color:var(--ink); }
+  .rp-word-uz { font-size:14px; line-height:1.55; color:var(--ink-muted); margin-top:5px; }
+  .rp-word-ex { margin-top:6px; padding-left:14px; border-left:2px solid var(--border-dark); }
+  .rp-word-ex .ex { display:block; margin-top:13px; }
+  .rp-word-ex .ex:first-child { margin-top:0; }
+  .rp-word-ex .ex-en { display:block; font-style:italic; font-size:14px; line-height:1.55; color:var(--ink-mid); }
+  .rp-word-ex .ex-en b { font-style:normal; font-weight:700; color:var(--ink); }
+  .rp-word-ex .ex-uz { display:block; font-size:12.5px; line-height:1.5; color:var(--ink-faint); margin-top:5px; }
+  .rp-word-tip { margin-top:6px; padding:12px 15px; background:var(--bg2); border-radius:11px; font-size:13.5px; line-height:1.55; color:var(--ink-mid); }
+  .rp-word-tip b { color:var(--ink); font-weight:600; }
+
+  /* "Practice with Flamona" call-to-action at the top of the Practice tab */
+  .rp-coach { display:flex; align-items:center; gap:18px; margin-bottom:28px; padding:20px 24px;
+    border:1px solid var(--border-dark); border-radius:var(--r-xl); background:var(--bg2);
+    text-decoration:none; color:inherit; transition:border-color .18s, transform .12s, background .18s; }
+  .rp-coach:hover { border-color:var(--ink); background:var(--surface); }
+  .rp-coach:active { transform:scale(.992); }
+  .rp-coach-ic { flex:none; width:52px; height:52px; border-radius:15px; display:grid; place-items:center;
+    background:var(--ink); color:var(--accent-inv); }
+  .rp-coach-ic svg { width:24px; height:24px; }
+  .rp-coach-txt { flex:1; min-width:0; }
+  .rp-coach-txt h3 { font-family:var(--serif); font-size:20px; font-weight:700; letter-spacing:-.01em; margin:0 0 4px; }
+  .rp-coach-txt p { font-size:14.5px; line-height:1.5; color:var(--ink-mid); margin:0; }
+  .rp-coach-go { flex:none; display:inline-flex; align-items:center; gap:7px; font-weight:600; font-size:15px;
+    background:var(--ink); color:var(--accent-inv); padding:11px 20px; border-radius:100px; }
+  .rp-coach-go svg { width:16px; height:16px; }
+  @media (max-width:640px){ .rp-coach { flex-wrap:wrap; } .rp-coach-go { width:100%; justify-content:center; } }
+
+  /* the exam questions the candidate was asked */
+  .rp-qgroup { border:1px solid var(--border); border-radius:16px; background:var(--surface); padding:18px 22px; margin-bottom:12px; }
+  .rp-qtopic { font-family:var(--serif); font-size:19px; font-weight:700; letter-spacing:-.01em; margin-bottom:10px; }
+  .rp-qlist { margin:0 0 6px; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px; }
+  .rp-qlist li { position:relative; padding-left:20px; font-size:15.5px; line-height:1.5; color:var(--ink); }
+  .rp-qlist li::before { content:''; position:absolute; left:2px; top:9px; width:6px; height:6px; border-radius:50%; background:var(--ink-faint); }
+  .rp-qcue { border:1px solid var(--border); border-radius:16px; background:var(--surface); padding:20px 24px; margin-bottom:6px; }
+  .rp-qcue-lead { font-family:var(--serif); font-size:21px; font-weight:700; letter-spacing:-.01em; line-height:1.2; }
+  .rp-qcue-say { font-family:var(--mono); font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-muted); margin:14px 0 8px; }
+
+  .rp-fixchips { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .rp-fixchip { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:100px; padding:8px 9px 8px 15px; background:var(--surface); font-size:15px; }
+  .rp-fixchip .a { color:var(--ink-muted); text-decoration:line-through; text-decoration-thickness:1px; }
+  .rp-fixchip svg { width:13px; height:13px; color:var(--ink-faint); flex:none; }
+  .rp-fixchip .b { font-weight:600; color:var(--ink); background:var(--bg2); padding:4px 12px; border-radius:100px; }
+
+  /* mistakes shown in two columns so a long list stays compact; cells in a row share one height */
+  .rp-mis-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); align-items:stretch; gap:14px; }
+  .rp-mis-grid .rp-mis { height:100%; }
+  @media (max-width:720px){ .rp-mis-grid { grid-template-columns:1fr; } }
+  .rp-mis { border:1px solid var(--border); border-radius:var(--r-xl); background:var(--surface); padding:22px 26px; margin-bottom:0;
+    opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
+  .rp-mis.in { opacity:1; transform:none; }
+  /* thin rule that separates the practice sections */
+  .rp-divider { height:1px; background:var(--border); margin:36px 0; border:0; }
+  .rp-mis-lbl { display:block; font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:7px; }
+  .rp-mis-said { margin:0; font-size:16px; line-height:1.55; color:var(--band-lo); text-decoration:line-through; text-decoration-thickness:1px; }
+  .rp-mis-body { position:relative; margin-top:16px; padding-top:14px; border-top:1px solid var(--border); }
+  .rp-mis-fix { margin:0; font-size:16px; font-weight:600; line-height:1.55; color:var(--ink); transition:filter .4s ease; }
+  .rp-mis-why { margin:8px 0 0; font-size:14px; color:var(--ink-muted); line-height:1.55; transition:filter .4s ease; }
+  .rp-mis.veiled .rp-mis-fix, .rp-mis.veiled .rp-mis-why { filter:blur(7px); user-select:none; pointer-events:none; }
+  .rp-reveal { position:absolute; left:50%; top:50%; transform:translate(-50%,-46%); font-weight:600; font-size:13.5px;
+    background:var(--ink); color:var(--accent-inv); border-radius:100px; padding:8px 16px;
+    transition:transform .12s, opacity .25s; }
+  .rp-reveal:hover { transform:translate(-50%,-46%) scale(1.04); }
+  .rp-mis:not(.veiled) .rp-reveal { opacity:0; pointer-events:none; }
+
+  .rp-plan-head { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+  .rp-plan-track { flex:1; height:7px; border-radius:100px; background:var(--bg3); overflow:hidden; }
+  .rp-plan-fill { height:100%; width:0; border-radius:100px; background:var(--band-hi); transition:width .5s cubic-bezier(.2,.8,.2,1); }
+  .rp-plan-count { font-family:var(--mono); font-size:13px; font-weight:600; color:var(--ink-mid); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .rp-step { display:flex; gap:14px; align-items:flex-start; border:1px solid var(--border); border-radius:var(--r-xl); padding:16px 20px; margin-bottom:10px;
+    background:var(--surface); transition:border-color .18s; }
+  .rp-step:hover { border-color:var(--border-dark); }
+  .rp-step-check { width:25px; height:25px; border-radius:50%; border:1.5px solid var(--border-dark); flex:none; margin-top:1px; display:grid; place-items:center; transition:background .18s, border-color .18s, transform .12s; }
+  .rp-step-check:active { transform:scale(.85); }
+  .rp-step-check svg { width:13px; height:13px; opacity:0; transform:scale(.5); transition:opacity .15s, transform .15s; color:var(--accent-inv); }
+  .rp-step.done .rp-step-check { background:var(--band-hi); border-color:var(--band-hi); }
+  .rp-step.done .rp-step-check svg { opacity:1; transform:none; }
+  .rp-step-txt { font-size:16px; color:var(--ink-mid); line-height:1.58; transition:color .18s; }
+  .rp-step.done .rp-step-txt { color:var(--ink-faint); text-decoration:line-through; text-decoration-thickness:1px; }
+
+  /* =====================================================================
+     TRANSCRIPT: chat
+     ===================================================================== */
+  #tab-transcript .rp-sec-h { max-width:760px; margin-left:auto; margin-right:auto; }
+  .rp-chat { display:flex; flex-direction:column; gap:14px; max-width:760px; margin:0 auto; }
+  .rp-msg { max-width:82%; opacity:0; transform:translateY(10px); transition:opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1); }
+  .rp-msg.in { opacity:1; transform:none; }
+  .rp-msg .who { display:block; font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-muted); margin:0 6px 5px; }
+  .rp-msg p { margin:0; font-size:15.5px; line-height:1.6; padding:12px 16px; border-radius:18px; }
+  .rp-msg.ai { align-self:flex-start; }
+  .rp-msg.ai p { background:var(--surface); border:1px solid var(--border); border-bottom-left-radius:6px; color:var(--ink); }
+  .rp-msg.me { align-self:flex-end; text-align:right; }
+  .rp-msg.me p { background:var(--ink); color:var(--accent-inv); border-bottom-right-radius:6px; text-align:left; }
+
+  /* =====================================================================
+     SHARE MODAL
+     ===================================================================== */
+  .rp-share-back { position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:20px;
+    background:color-mix(in srgb, var(--bg) 40%, #000); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); animation:rpFade .2s; }
+  @keyframes rpFade { from { opacity:0; } }
+  .rp-share { width:min(460px,100%); max-height:calc(100vh - 40px); overflow-y:auto; background:var(--bg); border:1px solid var(--border);
+    border-radius:22px; padding:22px; box-shadow:0 24px 70px color-mix(in srgb, #000 35%, transparent); animation:rpUp .28s cubic-bezier(.2,.8,.25,1); }
+  @keyframes rpUp { from { opacity:0; transform:translateY(18px) scale(.97); } }
+  .rp-share-h { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .rp-share-h h2 { font-family:var(--serif); font-size:20px; font-weight:700; letter-spacing:-.02em; margin:0; }
+  .rp-share-img { width:100%; border-radius:14px; border:1px solid var(--border); display:block; background:var(--bg2); min-height:200px; }
+  .rp-share-txt { margin:14px 0; border:1px solid var(--border); background:var(--bg2); border-radius:14px; padding:13px 15px;
+    font-family:var(--mono); font-size:13px; line-height:1.6; color:var(--ink-mid); white-space:pre-wrap; }
+  .rp-share-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .rp-share-row .rp-btn { flex:1; min-width:120px; text-align:center; }
+  .rp-share-row .rp-btn.primary { background:var(--ink); color:var(--accent-inv); border-color:var(--ink); }
+  .rp-share-row .rp-btn.primary:hover { opacity:.88; }
+
+  /* =====================================================================
+     STATES
+     ===================================================================== */
+  .rp-skel { max-width:1020px; margin:0 auto; padding:52px 20px; }
+  .rp-skel-b { border-radius:var(--r-lg); background:var(--bg2); position:relative; overflow:hidden; margin-bottom:14px; }
+  .rp-skel-b::after { content:''; position:absolute; inset:0; transform:translateX(-100%);
+    background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 6%, transparent), transparent);
+    animation:shimmer 1.5s infinite; }
+  @keyframes shimmer { to { transform:translateX(100%); } }
+  .rp-state { text-align:center; padding:110px 24px; max-width:440px; margin:0 auto; }
+  .rp-state-ic { width:60px; height:60px; margin:0 auto 20px; border-radius:50%; background:var(--bg2); border:1px solid var(--border); display:grid; place-items:center; color:var(--ink-muted); }
+  .rp-state-ic svg { width:26px; height:26px; }
+  .rp-state h2 { font-family:var(--serif); font-size:22px; font-weight:700; margin:0 0 8px; letter-spacing:-.02em; }
+  .rp-state p { font-size:15px; color:var(--ink-muted); line-height:1.6; margin:0 0 22px; }
+  .rp-state a.rp-btn { display:inline-block; }
+
+  /* mobile */
+  @media (max-width:760px){
+    :root { --top-h:56px; }
+    .rp-top-in { padding:0 16px; gap:8px; }
+    .rp-crumb { display:none; }
+    .rp-ic { width:38px; height:38px; }
+    .rp-wrap { padding:30px 16px 100px; }
+    .rp-hero { grid-template-columns:1fr; justify-items:center; text-align:center; gap:18px; }
+    .rp-dial { width:222px; height:222px; }
+    .rp-dial-num { font-size:58px; }
+    .rp-h1 { font-size:31px; }
+    .rp-meta { justify-content:center; }
+    .rp-quote { text-align:left; }
+    .rp-msg { max-width:92%; }
+    .rp-tab { padding:10px 18px; font-size:14.5px; }
+    .rp-share-btn span { display:none; }
+    .rp-share-btn { padding:11px 13px; margin-left:0; }
+    /* green strength/feedback chips: give long text room to breathe on phones */
+    .mk-tags { gap:9px; }
+    .mk-tag { display:block; width:100%; font-size:15px; line-height:1.6; padding:12px 16px; border-radius:15px; }
+    /* correction chips wrap instead of squeezing */
+    .rp-fixchips { gap:9px; }
+    .rp-fixchip { width:100%; flex-wrap:wrap; align-items:flex-start; border-radius:15px; padding:11px 14px; line-height:1.55; }
+    .rp-fixchip .b { white-space:normal; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .rp-crit, .rp-mis, .rp-msg { opacity:1 !important; transform:none !important; transition:none !important; }
+    .rp-dial .arc, .rp-gauge .g-arc, .rp-plan-fill, .rp-tab-ind { transition:none !important; }
+    .rp-panel.on { animation:none; }
+    .rp-skel-b::after { animation:none; display:none; }
+  }
+
+  @media print {
+    .nav, .vw-upbar, .rp-top, .rp-tabs, .rp-rec, .rp-sec-link, .rp-step-check, .rp-reveal, .rp-share-back { display:none !important; }
+    .rp-panel { display:block !important; animation:none !important; }
+    .rp-mis.veiled .rp-mis-fix, .rp-mis.veiled .rp-mis-why { filter:none !important; }
+    .rp-crit, .rp-mis, .rp-msg { opacity:1 !important; transform:none !important; }
+    .rp-hero { grid-template-columns:200px 1fr; }
+    body { background:#fff; color:#111; }
+  }
+</style>
+<script src="logo.js?v=4" defer></script>
+</head>
+<body data-no-chrome>
+  <div id="topBar"></div>
+  <div id="shell">
+    <div class="rp-skel" id="skel">
+      <div class="rp-skel-b" style="height:60px;width:100%;"></div>
+      <div class="rp-skel-b" style="height:220px;width:100%;margin-top:24px;"></div>
+      <div class="rp-skel-b" style="height:46px;width:340px;"></div>
+      <div class="rp-skel-b" style="height:150px;width:100%;margin-top:18px;"></div>
+      <div class="rp-skel-b" style="height:150px;width:100%;"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="vw-config.js"></script>
+  <script src="vw.js?v=dash4"></script>
+  <script src="nav.js?v=14"></script>
+  <script>
+    // report page: strip the shared nav & Author fab no matter which code path mounts them
+    (function () {
+      if (window.VW) VW.mountNav = function () {};
+      const kill = () => document.querySelectorAll('body > .nav, .author-fab').forEach(el => el.remove());
+      kill();
+      new MutationObserver(kill).observe(document.body, { childList: true });
+    })();
+  </script>
+  <script>
+  (function(){
+    const $ = (id) => document.getElementById(id);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const CRIT_NAMES = { fluency:'Fluency & Coherence', lexical:'Lexical Resource', grammar:'Grammar Range & Accuracy', pronunciation:'Pronunciation' };
+    const CRIT_SHARE = { fluency:'Fluency', lexical:'Lexical', grammar:'Grammar', pronunciation:'Pronunciation' };
+    const CRIT_ORDER = ['fluency','lexical','grammar','pronunciation'];
+    const CRIT_COLOR = { fluency:'var(--c-fluency)', lexical:'var(--c-lexical)', grammar:'var(--c-grammar)', pronunciation:'var(--c-pronunciation)' };
+    const bandNum = (b) => { const n = Number(b); return (b == null || isNaN(n)) ? null : Math.round(n*2)/2; };
+    const bandFmt = (b) => { const n = bandNum(b); return n == null ? '-' : n.toFixed(1); };
+    // severity thresholds: below 5 = red, below 7 = amber, 7 and above = green
+    const bandKey = (b) => { const n = bandNum(b); if (n == null) return ''; return n < 5 ? 'lo' : n < 7 ? 'mid' : 'hi'; };
+    const bandCls = (b) => { const k = bandKey(b); return k ? 'band-'+k : ''; };
+    // fixed hex per severity for the canvas share card (dark card, dark-theme tokens)
+    const BAND_HEX = { lo:'#e08a82', mid:'#e0b45a', hi:'#6fbf86' };
+
+    const DIAL_C = 2 * Math.PI * 88;          // dial circle r=88
+    const GAUGE_L = Math.PI * 52;              // gauge arc r=52
+
+    function iconCheck(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'; }
+    function iconArrow(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'; }
+    function iconShare(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>'; }
+
+    function stateHtml(iconSvg, title, body, showBack){
+      return '<div class="rp-state"><div class="rp-state-ic">'+iconSvg+'</div><h2>'+esc(title)+'</h2><p>'+body+'</p>'
+        + (showBack ? '<a class="rp-btn" href="speaking.html">← Back to Speaking</a>' : '') + '</div>';
+    }
+    const ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>';
+    const ICON_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+
+    function countUp(el, to){
+      if (to == null) { el.textContent = '-'; return; }
+      if (reduce) { el.textContent = to.toFixed(1); return; }
+      const dur = 950, t0 = performance.now();
+      function step(now){
+        const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = (to * e).toFixed(1);
+        if (p < 1) requestAnimationFrame(step); else el.textContent = to.toFixed(1);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function issueHtml(i){
+      const said = i.quote || i.said || '', fix = i.better || i.corrected || '', why = i.why || i.rule || '';
+      if (!said && !fix && !why) return '';
+      return '<div class="rp-issue">' + (said ? '<div class="said">'+esc(said)+'</div>' : '')
+        + (fix ? '<div class="fix">'+esc(fix)+'</div>' : '') + (why ? '<div class="why">'+esc(why)+'</div>' : '') + '</div>';
+    }
+
+    // split a Part 2 cue-card string into its lead sentence and "You should say" bullets
+    function parseCue(card){
+      const halves = String(card || '').split(/you should say\s*:?/i);
+      const lead = (halves[0] || '').trim().replace(/[.;\s]+$/, '');
+      let bullets = [];
+      if (halves[1]) bullets = halves[1].split(/;|\band\b(?=\s+explain)/i)
+        .map(s => s.trim().replace(/^and\s+/i, '').replace(/[.;\s]+$/, ''))
+        .filter(Boolean)
+        .map(s => s.charAt(0).toUpperCase() + s.slice(1));
+      return { lead: lead || String(card || ''), bullets };
+    }
+    // fallback speaker icon (VW.speakerSvg is used when available)
+    const SPK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+    // one vocabulary item: accepts a plain string (old reports) or a rich object (new reports):
+    // { word, pos, cefr, meaning|definition, uz|uzbek, ipa|pronunciation, tip|usage|when, examples:[{en,uz}] }
+    function wordParts(g){
+      if (typeof g === 'string') return { w:g, def:'', uz:'', ipa:'', tip:'', pos:'', cefr:'', ex:[] };
+      g = g || {};
+      let ex = Array.isArray(g.examples) ? g.examples : (g.example ? [g.example] : []);
+      ex = ex.map(e => (e && typeof e === 'object')
+        ? { en: e.en || e.text || e.example || e.sentence || '', uz: e.uz || e.uzbek || '' }
+        : { en: String(e || ''), uz: '' }).filter(e => e.en);
+      return {
+        w:    g.word || '',
+        def:  g.meaning || g.definition || '',
+        uz:   g.uz || g.uzbek || '',
+        ipa:  g.ipa || g.pronunciation || g.phonetic || '',
+        tip:  g.tip || g.usage || g.when || '',
+        pos:  g.pos || g.part_of_speech || '',
+        cefr: (g.cefr || g.level || '').toString().toUpperCase(),
+        ex:   ex
+      };
+    }
+    function wordCard(g, i){
+      const p = wordParts(g);
+      if (!p.w) return '';
+      const num = String((i | 0) + 1).padStart(2, '0');
+      const exBold = (window.VW && VW.exBold) ? ((t, w) => VW.exBold(t, w)) : ((t) => esc(t));
+      const spk = (window.VW && VW.speakerSvg) ? VW.speakerSvg(14) : SPK_SVG;
+      const ipaTool = p.ipa ? '<span class="rp-word-ipatag">'+esc(p.ipa)+'</span>' : '';
+      const defHtml = (p.def || p.uz)
+        ? '<div class="rp-word-lbl">Meaning</div>'
+          + (p.def ? '<div class="rp-word-def">'+esc(p.def)+'</div>' : '')
+          + (p.uz ? '<div class="rp-word-uz">'+esc(p.uz)+'</div>' : '')
+        : '';
+      const exHtml = p.ex.length
+        ? '<div class="rp-word-lbl">Examples</div><div class="rp-word-ex">'
+          + p.ex.map(e => '<span class="ex"><span class="ex-en">'+exBold(e.en, p.w)+'</span>'
+              + (e.uz ? '<span class="ex-uz">'+esc(e.uz)+'</span>' : '') + '</span>').join('')
+          + '</div>'
+        : '';
+      const tipHtml = p.tip
+        ? '<div class="rp-word-lbl">When to use it</div><div class="rp-word-tip">'+esc(p.tip)+'</div>'
+        : '';
+      return '<div class="rp-word" data-word="'+esc(p.w)+'">'
+        + '<div class="rp-word-top" role="button" tabindex="0" aria-expanded="false">'
+        +   '<div class="rp-word-num">'+num+'</div>'
+        +   '<div class="rp-word-main"><div class="rp-word-w">'+esc(p.w)+'</div>'
+        +     (p.pos ? '<div class="rp-word-pos">'+esc(p.pos)+'</div>' : '') + '</div>'
+        +   (p.cefr ? '<span class="rp-word-cefr">'+esc(p.cefr)+'</span>' : '')
+        +   '<span class="rp-word-chev">▼</span>'
+        + '</div>'
+        + '<div class="rp-word-collapse"><div><div class="rp-word-inner">'
+        +   '<div class="rp-word-tools"><button class="rp-word-speak" type="button" data-speak="'+esc(p.w)+'" title="Pronounce" aria-label="Pronounce this word">'+spk+'</button>'+ipaTool+'</div>'
+        +   defHtml + exHtml + tipHtml
+        + '</div></div></div>'
+        + '</div>';
+    }
+    // lay the word cards out in two independent columns (round-robin) so an open card
+    // only pushes the cards below it in its own column — no empty gaps beside a collapsed one
+    function wordList(list){
+      const arr = (list || []).filter(g => wordParts(g).w);
+      if (!arr.length) return '';
+      return '<div class="rp-words">' + arr.map((g, i) => wordCard(g, i)).join('') + '</div>';
+    }
+
+    /* ------------------------------------------------------------------
+       PDF: a clean, selectable-text A4 report built with jsPDF
+       ------------------------------------------------------------------ */
+    const PDF_BAND = { lo:[184,72,63], mid:[185,129,44], hi:[60,122,78] };
+    const PDF_INK = [22,22,24], PDF_MID = [70,70,76], PDF_GRAY = [122,122,128];
+    function pdfSan(s){
+      return String(s == null ? '' : s)
+        .replace(/[‘’ʻʼ′]/g, "'")
+        .replace(/[“”″]/g, '"')
+        .replace(/[–—−]/g, '-')
+        .replace(/…/g, '...')
+        .replace(/[→➔➜]/g, '->')
+        .replace(/·/g, '-')
+        .replace(/[^\x20-\x7EÀ-ÿ\n]/g, '');
+    }
+    async function downloadPdf(m, radarVals, bn){
+      if (!window.jspdf || !window.jspdf.jsPDF) { alert('The PDF library did not load. Please check your connection and refresh the page.'); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit:'pt', format:'a4' });
+      const f = m.feedback || {}, c = f.criteria || {}, vn = f.vocab_notes || {};
+      const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+      const M = 54, CW = W - M*2;
+      let y = M;
+      function ensure(h){ if (y + h > H - 46) { doc.addPage(); y = M; } }
+      function txt(str, size, style, color, opts){
+        opts = opts || {};
+        doc.setFont('helvetica', style || 'normal');
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+        const lines = doc.splitTextToSize(pdfSan(str), opts.w || CW);
+        const lh = size * 1.4;
+        ensure(lines.length * lh + 2);
+        doc.text(lines, opts.x || M, y + size);
+        y += lines.length * lh + (opts.after != null ? opts.after : 3);
+      }
+      function gap(h){ ensure(h); y += h; }
+      function rule(){ ensure(16); doc.setDrawColor(224,224,228); doc.setLineWidth(.8); doc.line(M, y + 5, W - M, y + 5); y += 16; }
+      function h2(t){ gap(12); txt(t, 14, 'bold', PDF_INK, { after: 5 }); }
+
+      // header
+      txt('Flamona', 21, 'bold', PDF_INK, { after: 1 });
+      txt('IELTS Speaking Mock Report', 11.5, 'normal', PDF_GRAY, { after: 2 });
+      const dt = new Date(m.created_at);
+      txt(dt.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })
+        + ', ' + dt.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })
+        + '  -  ' + Math.max(1, Math.round((m.duration_secs || 0)/60)) + ' min mock', 10.5, 'normal', PDF_GRAY, { after: 4 });
+      rule();
+
+      // overall band + criteria bars
+      const bc = PDF_BAND[bandKey(bn) || 'hi'];
+      ensure(64);
+      doc.setFont('helvetica','bold'); doc.setFontSize(46); doc.setTextColor(bc[0],bc[1],bc[2]);
+      doc.text(bn == null ? '-' : bn.toFixed(1), M, y + 44);
+      doc.setFont('helvetica','normal'); doc.setFontSize(11.5); doc.setTextColor(PDF_GRAY[0],PDF_GRAY[1],PDF_GRAY[2]);
+      doc.text('out of 9  -  overall band', M + (bn == null ? 30 : 76), y + 44);
+      y += 62;
+      CRIT_ORDER.forEach(k => {
+        const v = radarVals[k] || null, col = PDF_BAND[bandKey(v) || 'hi'];
+        ensure(21);
+        doc.setFont('helvetica','normal'); doc.setFontSize(11.5); doc.setTextColor(PDF_MID[0],PDF_MID[1],PDF_MID[2]);
+        doc.text(pdfSan(CRIT_NAMES[k]), M, y + 11);
+        doc.setFont('helvetica','bold'); doc.setTextColor(col[0],col[1],col[2]);
+        doc.text(v ? v.toFixed(1) : '-', M + 218, y + 11);
+        doc.setFillColor(236,236,239);
+        doc.roundedRect(M + 258, y + 3, 184, 8, 4, 4, 'F');
+        doc.setFillColor(col[0],col[1],col[2]);
+        doc.roundedRect(M + 258, y + 3, Math.max(10, 184 * Math.min(1, (v || 0)/9)), 8, 4, 4, 'F');
+        y += 21;
+      });
+      gap(4); rule();
+
+      // examiner summary
+      if (f.examiner_comment) { h2('Examiner summary'); txt(f.examiner_comment, 11.5, 'normal', PDF_MID, { after: 6 }); }
+
+      // criteria details
+      h2('Performance by criterion');
+      CRIT_ORDER.forEach(k => {
+        const cr = c[k] || {}; if (!cr.summary && !(cr.strengths || []).length && !(cr.issues || []).length) return;
+        const v = radarVals[k] || null;
+        gap(4);
+        txt(CRIT_NAMES[k] + (v ? '  -  ' + v.toFixed(1) : ''), 12.5, 'bold', PDF_INK, { after: 2 });
+        if (cr.summary) txt(cr.summary, 11, 'normal', PDF_MID, { after: 2 });
+        (cr.strengths || []).forEach(st => txt('+ ' + st, 10.5, 'normal', PDF_BAND.hi, { after: 1 }));
+        (cr.issues || []).forEach(is => {
+          const said = is.quote || is.said || '', fix = is.better || is.corrected || '', why = is.why || is.rule || '';
+          if (said) txt('You said: "' + said + '"', 10.5, 'normal', PDF_BAND.lo, { after: 1 });
+          if (fix) txt('Better: ' + fix, 10.5, 'bold', PDF_INK, { after: 1 });
+          if (why) txt(why, 10, 'italic', PDF_GRAY, { after: 3 });
+        });
+        gap(4);
+      });
+
+      // vocabulary
+      const wordLine = (g) => { const p = wordParts(g); if (!p.w) return;
+        txt(p.w + (p.mn ? '  -  ' + p.mn : '') + (p.uz ? '  (' + p.uz + ')' : ''), 11, 'normal', PDF_MID, { after: 2 }); };
+      if ((vn.good || []).length) { h2('Strong vocabulary you used'); (vn.good || []).forEach(wordLine); }
+      if ((vn.suggested || []).length) { h2('Words to use next time'); (vn.suggested || []).forEach(wordLine); }
+      if ((vn.overused || []).length) { h2('Overused words'); txt((vn.overused || []).join(', '), 11, 'normal', PDF_MID, { after: 4 }); }
+      if ((vn.unnatural || []).length) {
+        h2('Say it more naturally');
+        (vn.unnatural || []).forEach(u => txt('"' + (u.said || '') + '"  ->  ' + (u.better || ''), 11, 'normal', PDF_MID, { after: 2 }));
+      }
+
+      // biggest mistakes
+      if ((f.top_mistakes || []).length) {
+        h2('Biggest mistakes');
+        f.top_mistakes.forEach((mi, i) => {
+          const said = mi.quote || mi.said || '', fix = mi.better || mi.corrected || '', why = mi.why || mi.rule || '';
+          txt((i + 1) + '. "' + said + '"', 11, 'normal', PDF_BAND.lo, { after: 1 });
+          if (fix) txt('Better: ' + fix, 11, 'bold', PDF_INK, { after: 1 });
+          if (why) txt(why, 10, 'italic', PDF_GRAY, { after: 4 });
+        });
+      }
+
+      // action plan
+      if ((f.next_steps || []).length) {
+        h2('Your action plan');
+        f.next_steps.forEach((st, i) => txt((i + 1) + '. ' + st, 11, 'normal', PDF_MID, { after: 2 }));
+      }
+
+      // transcript
+      if ((m.transcript || []).length) {
+        h2('Transcript');
+        m.transcript.forEach(t => {
+          const isAi = (t.role === 'ai' || t.role === 'assistant' || t.who === 'ai');
+          txt((isAi ? 'Examiner: ' : 'You: ') + (t.text || t.content || ''), 10.5, isAi ? 'normal' : 'bold', isAi ? PDF_GRAY : PDF_MID, { after: 3 });
+        });
+      }
+
+      // page footers
+      const pages = doc.getNumberOfPages();
+      for (let i = 1; i <= pages; i++) {
+        doc.setPage(i);
+        doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(160,160,165);
+        doc.text('Flamona  -  Speaking mock report', M, H - 24);
+        doc.text('page ' + i + ' / ' + pages, W - M, H - 24, { align:'right' });
+      }
+      doc.save('flamona-speaking-report-' + dt.toISOString().slice(0,10) + '.pdf');
+    }
+
+    /* ------------------------------------------------------------------
+       SHARE: plain-text summary + canvas-drawn PNG card
+       ------------------------------------------------------------------ */
+    function buildShareText(m, radarVals, bn){
+      const dt = new Date(m.created_at);
+      const lines = ['My Flamona speaking mock result', 'Overall band: ' + (bn == null ? '-' : bn.toFixed(1)) + ' / 9', ''];
+      CRIT_ORDER.forEach(k => { lines.push(CRIT_SHARE[k] + ': ' + (radarVals[k] ? radarVals[k].toFixed(1) : '-')); });
+      lines.push('');
+      lines.push(dt.toLocaleDateString([], { day:'numeric', month:'short', year:'numeric' }) + ' · flamona');
+      return lines.join('\n');
+    }
+
+    function roundRect(ctx, x, y, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+      ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath();
+    }
+
+    async function drawShareCard(m, radarVals, bn){
+      try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]); } catch (e) {}
+      const W = 1080, H = 1350;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+      const DISPLAY = "'Space Grotesk','Inter',system-ui,sans-serif";
+      const SANS = "'Inter',system-ui,sans-serif";
+      const key = bandKey(bn) || 'hi', accent = BAND_HEX[key];
+
+      // background
+      ctx.fillStyle = '#0e0e10'; ctx.fillRect(0, 0, W, H);
+      const g1 = ctx.createRadialGradient(180, 200, 0, 180, 200, 620);
+      g1.addColorStop(0, 'rgba(79,109,245,.16)'); g1.addColorStop(1, 'rgba(79,109,245,0)');
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+      const g2 = ctx.createRadialGradient(940, 1180, 0, 940, 1180, 640);
+      g2.addColorStop(0, 'rgba(20,184,166,.13)'); g2.addColorStop(1, 'rgba(20,184,166,0)');
+      ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+      // header
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f5f5f6';
+      ctx.font = '700 52px ' + DISPLAY;
+      ctx.fillText('Flamona', W/2, 122);
+      ctx.fillStyle = '#8d8d93';
+      ctx.font = '600 24px ' + SANS;
+      const label = 'S P E A K I N G   M O C K   R E P O R T';
+      ctx.fillText(label, W/2, 172);
+
+      // ring
+      const cx = W/2, cy = 560, R = 235;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 26;
+      ctx.strokeStyle = '#232326';
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.stroke();
+      if (bn != null) {
+        ctx.strokeStyle = accent;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, -Math.PI/2, -Math.PI/2 + (Math.PI*2) * Math.max(.02, Math.min(1, bn/9)));
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#f5f5f6';
+      ctx.font = '700 190px ' + DISPLAY;
+      ctx.fillText(bn == null ? '-' : bn.toFixed(1), cx, cy + 48);
+      ctx.fillStyle = '#8d8d93';
+      ctx.font = '600 34px ' + SANS;
+      ctx.fillText('OVERALL BAND / 9', cx, cy + 128);
+
+      // criteria rows
+      let y = 950;
+      CRIT_ORDER.forEach(k => {
+        const v = radarVals[k] || 0, rowKey = bandKey(v) || 'hi';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#c3c3c8';
+        ctx.font = '600 30px ' + SANS;
+        ctx.fillText(CRIT_SHARE[k], 120, y + 10);
+        // bar
+        const bx = 470, bw = 380, bh = 16;
+        ctx.fillStyle = '#232326';
+        roundRect(ctx, bx, y - 6, bw, bh, 8); ctx.fill();
+        ctx.fillStyle = BAND_HEX[rowKey];
+        roundRect(ctx, bx, y - 6, Math.max(18, bw * Math.min(1, v/9)), bh, 8); ctx.fill();
+        // value
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f5f5f6';
+        ctx.font = '700 34px ' + DISPLAY;
+        ctx.fillText(v ? v.toFixed(1) : '-', 962, y + 12);
+        y += 78;
+      });
+
+      // footer
+      const dt = new Date(m.created_at);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#5c5c61';
+      ctx.font = '500 26px ' + SANS;
+      ctx.fillText(dt.toLocaleDateString([], { day:'numeric', month:'long', year:'numeric' }), W/2, 1282);
+      return cv;
+    }
+
+    function wireShare(m, radarVals, bn){
+      const openBtn = $('shareBtn');
+      if (!openBtn) return;
+      let cardCanvas = null;
+      const txt = buildShareText(m, radarVals, bn);
+
+      async function open(){
+        const back = document.createElement('div');
+        back.className = 'rp-share-back';
+        back.innerHTML = '<div class="rp-share" role="dialog" aria-modal="true" aria-label="Share your result">'
+          + '<div class="rp-share-h"><h2>Share your result</h2><button class="rp-ic" id="shareClose" aria-label="Close">'
+          + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>'
+          + '<img class="rp-share-img" id="shareImg" alt="Score card: overall band '+(bn==null?'-':bn.toFixed(1))+' out of 9">'
+          + '<div class="rp-share-txt" id="shareTxt">'+esc(txt)+'</div>'
+          + '<div class="rp-share-row">'
+          + '<button class="rp-btn primary" id="shareNative">Share</button>'
+          + '<button class="rp-btn" id="shareCopy">Copy text</button>'
+          + '<button class="rp-btn" id="shareDl">Download image</button>'
+          + '</div></div>';
+        document.body.appendChild(back);
+        const close = () => back.remove();
+        back.addEventListener('click', (e) => { if (e.target === back) close(); });
+        back.querySelector('#shareClose').addEventListener('click', close);
+        document.addEventListener('keydown', function onKey(e){ if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); } });
+
+        if (!cardCanvas) cardCanvas = await drawShareCard(m, radarVals, bn);
+        const img = back.querySelector('#shareImg');
+        if (img && cardCanvas) img.src = cardCanvas.toDataURL('image/png');
+
+        back.querySelector('#shareCopy').addEventListener('click', async (e) => {
+          try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy text', 1500); }
+          catch (err) { alert('Could not copy. Select the text manually.'); }
+        });
+        back.querySelector('#shareDl').addEventListener('click', () => {
+          if (!cardCanvas) return;
+          const a = document.createElement('a');
+          a.href = cardCanvas.toDataURL('image/png');
+          a.download = 'flamona-speaking-band-' + (bn == null ? 'result' : bn.toFixed(1)) + '.png';
+          document.body.appendChild(a); a.click(); a.remove();
+        });
+        back.querySelector('#shareNative').addEventListener('click', async () => {
+          try {
+            let file = null;
+            if (cardCanvas) {
+              const blob = await new Promise(res => cardCanvas.toBlob(res, 'image/png'));
+              if (blob) file = new File([blob], 'flamona-speaking-result.png', { type:'image/png' });
+            }
+            if (file && navigator.canShare && navigator.canShare({ files:[file] })) {
+              await navigator.share({ files:[file], text: txt });
+            } else if (navigator.share) {
+              await navigator.share({ text: txt, title: 'Flamona speaking result' });
+            } else {
+              await navigator.clipboard.writeText(txt);
+              alert('Sharing is not supported in this browser. The text was copied instead.');
+            }
+          } catch (err) { /* user cancelled the share sheet */ }
+        });
+      }
+      openBtn.addEventListener('click', open);
+    }
+
+    /* ------------------------------------------------------------------
+       RENDER
+       ------------------------------------------------------------------ */
+    function render(m){
+      const f = m.feedback || {}, s = m.scores || {}, c = f.criteria || {};
+      const dt = new Date(m.created_at);
+      const ov = s.overall != null ? s.overall : f.overall;
+      const bn = bandNum(ov), key = bandKey(ov) || 'hi';
+
+      if (!f || !Object.keys(f).length) {
+        $('shell').innerHTML = stateHtml(ICON_CLOCK, 'Report not ready yet', 'This mock hasn\'t been scored yet. Open <a href="speaking.html">Speaking → Mock history</a> to generate it.', true);
+        return;
+      }
+
+      const radarVals = { overall: ov };
+      CRIT_ORDER.forEach(k => { const cr = c[k] || {}; radarVals[k] = bandNum(cr.band != null ? cr.band : s[k]) || 0; });
+
+      const hasTr = (m.transcript || []).length;
+      const mq = m.questions || null;
+      const hasQuestions = !!(mq && ((mq.part1 && mq.part1.length) || mq.part2 || (mq.part3 && mq.part3.length)));
+      const vn = f.vocab_notes || {};
+      const hasVocab = (vn.good || []).length || (vn.overused || []).length || (vn.unnatural || []).length;
+      const hasSuggested = (vn.suggested || []).length;
+      const hasMistakes = (f.top_mistakes || []).length;
+      const hasSteps = (f.next_steps || []).length;
+      const hasPractice = hasVocab || hasSuggested || hasMistakes || hasSteps;
+
+      // ---- top bar ----
+      let top = '<header class="rp-top"><div class="rp-top-in">'
+        + '<a class="rp-back" href="speaking.html">← Speaking</a>'
+        + '<span class="rp-crumb">Mock report</span>'
+        + '<div class="rp-top-spring"></div>'
+        + '<button class="rp-ic" id="themeBtn" title="Dark / light theme" aria-label="Toggle dark and light theme">'
+        +   '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.2M12 20.2v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M1.6 12h2.2M20.2 12h2.2M4.4 19.6l1.6-1.6M18 6l1.6-1.6"/></svg>'
+        +   '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+        + '</button>'
+        + '<button class="rp-ic" id="pdfBtn" title="Download PDF report" aria-label="Download PDF report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 12v6"/><path d="M9 15l3 3 3-3"/></svg></button>'
+        + '<button class="rp-share-btn" id="shareBtn">'+iconShare()+'<span>Share result</span></button>'
+        + '</div></header>';
+
+      // ---- hero ----
+      const dialOffset = bn == null ? DIAL_C : DIAL_C * (1 - Math.max(.02, Math.min(1, bn/9)));
+      let goalChip = '';
+      if (bn != null) {
+        if (bn >= 8.5) goalChip = '<span class="rp-chip goal">Top of the scale</span>';
+        else { const next = Math.min(9, Math.ceil((bn + 0.01) * 2) / 2), gap = next - bn;
+          goalChip = '<span class="rp-chip goal"><b>'+gap.toFixed(1)+' band</b>&nbsp;to reach '+next.toFixed(1)+'</span>'; }
+      }
+      let hero = '<section class="rp-hero">'
+        + '<div class="rp-dial band-'+key+'"><svg viewBox="0 0 200 200" aria-hidden="true">'
+        + '<circle class="track" cx="100" cy="100" r="88"></circle>'
+        + '<circle class="arc" cx="100" cy="100" r="88" stroke-dasharray="'+DIAL_C.toFixed(1)+'" stroke-dashoffset="'+DIAL_C.toFixed(1)+'" data-target="'+dialOffset.toFixed(1)+'"></circle>'
+        + '</svg><div class="rp-dial-in"><span class="rp-dial-num '+bandCls(ov)+'" id="ovNum">'+(bn==null?'-':'0.0')+'</span>'
+        + '<span class="rp-dial-of">out of 9</span><span class="rp-dial-lbl">Overall band</span></div></div>'
+        + '<div><h1 class="rp-h1">Your speaking result</h1>'
+        + '<div class="rp-meta">'
+        + '<span class="rp-chip">'+dt.toLocaleDateString([], { day:'numeric', month:'short', year:'numeric' })+'</span>'
+        + '<span class="rp-chip">'+dt.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })+'</span>'
+        + '<span class="rp-chip">'+Math.max(1, Math.round((m.duration_secs || 0)/60))+' min mock</span>'
+        + goalChip + '</div>'
+        + '<div class="rp-quote"><p>'+esc(f.examiner_comment || 'No summary comment provided.')+'</p><footer>Examiner summary</footer></div>'
+        + '</div></section>';
+
+      const exp = m.recording_expires_at ? new Date(m.recording_expires_at) : null;
+      const recAlive = m.recording_path && (!exp || exp.getTime() > Date.now());
+      if (recAlive) {
+        hero += '<div class="rp-rec"><span class="grow">Recording saved'
+          + (exp ? ' &middot; available until <b>'+exp.toLocaleDateString()+'</b>' : '') + '</span>'
+          + '<button class="rp-btn" id="rpPlay">▶ Play</button>'
+          + '<button class="rp-btn" id="rpDl">Download</button>'
+          + '<div id="rpAudio" style="flex-basis:100%"></div></div>';
+      }
+
+      // ---- tabs ----
+      const tabs = [['tab-results','Results']];
+      if (hasPractice) tabs.push(['tab-practice','Practice']);
+      if (hasQuestions) tabs.push(['tab-questions','Questions']);
+      if (hasTr) tabs.push(['tab-transcript','Transcript']);
+      let tabbar = '<nav class="rp-tabs"><div class="rp-tabbar" role="tablist" aria-label="Report sections">'
+        + '<span class="rp-tab-ind" aria-hidden="true"></span>'
+        + tabs.map((t, i) => '<button class="rp-tab" role="tab" id="'+t[0]+'-btn" aria-controls="'+t[0]+'" aria-selected="'+(i===0?'true':'false')+'" data-panel="'+t[0]+'">'+t[1]+'</button>').join('')
+        + '</div></nav>';
+
+      // ---- panel: results ----
+      let pResults = '<section class="rp-panel on" id="tab-results" role="tabpanel" aria-labelledby="tab-results-btn">'
+        + '<div class="rp-sec-h"><h2>Performance by criterion</h2></div><div class="rp-grid">';
+      CRIT_ORDER.forEach(k => {
+        const cr = c[k] || {}, cb = cr.band != null ? cr.band : s[k];
+        const v = bandNum(cb), bk = bandKey(cb) || 'hi';
+        const gOffset = v == null ? GAUGE_L : GAUGE_L * (1 - Math.max(.03, Math.min(1, v/9)));
+        const strengths = (cr.strengths && cr.strengths.length) ? '<div class="mk-tags">'+cr.strengths.map(x => '<span class="mk-tag good">'+esc(x)+'</span>').join('')+'</div>' : '';
+        const issues = (cr.issues || []).map(issueHtml).join('');
+        pResults += '<article class="rp-crit"><div class="rp-crit-top">'
+          + '<span class="rp-crit-name"><i class="rp-crit-dot" style="background:'+CRIT_COLOR[k]+'"></i>'+CRIT_NAMES[k]+'</span>'
+          + '<div class="rp-gauge band-'+bk+'"><svg viewBox="0 0 120 66" aria-hidden="true">'
+          + '<path class="g-track" d="M8 60 A52 52 0 0 1 112 60"></path>'
+          + '<path class="g-arc" d="M8 60 A52 52 0 0 1 112 60" stroke-dasharray="'+GAUGE_L.toFixed(1)+'" stroke-dashoffset="'+GAUGE_L.toFixed(1)+'" data-target="'+gOffset.toFixed(1)+'"></path>'
+          + '</svg><span class="rp-gauge-num '+bandCls(cb)+'" data-band="'+(v==null?'':v)+'">'+(v==null?'-':'0.0')+'</span></div>'
+          + '</div>'
+          + (cr.summary ? '<p class="rp-crit-sum">'+esc(cr.summary)+'</p>' : '')
+          + strengths + issues + '</article>';
+      });
+      pResults += '</div></section>';
+
+      // ---- panel: practice ----
+      // each section is built separately and joined with a thin divider rule
+      let pPractice = '';
+      if (hasPractice) {
+        const secBlocks = [];
+        if (hasVocab) {
+          const goodCards = wordList(vn.good);
+          const overused = (vn.overused || []).map(w => '<span class="mk-tag bad">overused: '+esc(w)+'</span>').join('');
+          const unnatural = (vn.unnatural || []).map(u => '<div class="rp-fixchip"><span class="a">'+esc(u.said||'')+'</span>'+iconArrow()+'<span class="b">'+esc(u.better||'')+'</span></div>').join('');
+          secBlocks.push('<div class="rp-sec-h"><h2>Vocabulary notes</h2></div>'
+            + goodCards
+            + (overused ? '<div class="mk-tags" style="margin-top:0">'+overused+'</div>' : '')
+            + (unnatural ? '<div class="rp-fixchips">'+unnatural+'</div>' : ''));
+        }
+        if (hasSuggested) {
+          secBlocks.push('<div class="rp-sec-h"><h2>Words to use next time</h2>'
+            + '<span style="font-size:13.5px;color:var(--ink-muted)">Fresh vocabulary for these topics</span></div>'
+            + wordList(vn.suggested));
+        }
+        if (hasMistakes) {
+          secBlocks.push('<div class="rp-sec-h"><h2>Biggest mistakes</h2><span style="font-size:13.5px;color:var(--ink-muted)">Try to correct each one before revealing</span></div>'
+            + '<div class="rp-mis-grid">'
+            + f.top_mistakes.map(mi => {
+                const said = mi.quote || mi.said || '', fix = mi.better || mi.corrected || '', why = mi.why || mi.rule || '';
+                return '<div class="rp-mis veiled">'
+                  + '<span class="rp-mis-lbl">You said</span><p class="rp-mis-said">'+esc(said)+'</p>'
+                  + '<div class="rp-mis-body">'
+                  + '<span class="rp-mis-lbl">Better</span><p class="rp-mis-fix">'+esc(fix)+'</p>'
+                  + (why ? '<p class="rp-mis-why">'+esc(why)+'</p>' : '')
+                  + '<button class="rp-reveal" aria-expanded="false">Reveal the fix</button>'
+                  + '</div></div>';
+              }).join('')
+            + '</div>');
+        }
+        if (hasSteps) {
+          secBlocks.push('<div class="rp-sec-h"><h2>Your action plan</h2></div>'
+            + '<div class="rp-plan-head"><div class="rp-plan-track"><div class="rp-plan-fill" id="planFill"></div></div>'
+            + '<span class="rp-plan-count" id="planCount">0 of '+f.next_steps.length+'</span></div>'
+            + f.next_steps.map((x, i) => '<div class="rp-step" data-i="'+i+'"><button class="rp-step-check" aria-pressed="false" aria-label="Mark step done">'+iconCheck()+'</button><span class="rp-step-txt">'+esc(x)+'</span></div>').join(''));
+        }
+        const coachCta = '<a class="rp-coach" href="speaking.html?coach='+encodeURIComponent(m.id)+'">'
+          + '<div class="rp-coach-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg></div>'
+          + '<div class="rp-coach-txt"><h3>Practice with Flamona</h3>'
+          + '<p>Talk this result through with your AI speaking coach — she\'ll use these scores to show you exactly how to raise your band.</p></div>'
+          + '<span class="rp-coach-go">Start<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></a>';
+        pPractice = '<section class="rp-panel" id="tab-practice" role="tabpanel" aria-labelledby="tab-practice-btn">'
+          + coachCta
+          + secBlocks.join('<hr class="rp-divider">')
+          + '</section>';
+      }
+
+      // ---- panel: questions (the exam questions the candidate was given) ----
+      let pQ = '';
+      if (hasQuestions) {
+        const cue = mq.part2 ? parseCue(mq.part2.card || '') : null;
+        pQ = '<section class="rp-panel" id="tab-questions" role="tabpanel" aria-labelledby="tab-questions-btn">';
+        if (mq.part1 && mq.part1.length) {
+          pQ += '<div class="rp-sec-h"><h2>Part 1</h2><span style="font-size:13.5px;color:var(--ink-muted)">Everyday topics</span></div>';
+          mq.part1.forEach(tp => {
+            pQ += '<div class="rp-qgroup"><div class="rp-qtopic">'+esc(tp.topic || '')+'</div><ul class="rp-qlist">'
+              + (tp.questions || []).map(q => '<li>'+esc(q)+'</li>').join('') + '</ul></div>';
+          });
+        }
+        if (mq.part2) {
+          pQ += '<div class="rp-sec-h"><h2>Part 2</h2><span style="font-size:13.5px;color:var(--ink-muted)">Cue card</span></div>'
+            + '<div class="rp-qcue"><div class="rp-qcue-lead">'+esc((cue && cue.lead) || mq.part2.title || '')+'</div>'
+            + ((cue && cue.bullets.length) ? '<div class="rp-qcue-say">You should say</div><ul class="rp-qlist">'
+                + cue.bullets.map(b => '<li>'+esc(b)+'</li>').join('') + '</ul>' : '')
+            + '</div>';
+        }
+        if (mq.part3 && mq.part3.length) {
+          pQ += '<div class="rp-sec-h"><h2>Part 3</h2><span style="font-size:13.5px;color:var(--ink-muted)">Discussion</span></div>'
+            + '<ul class="rp-qlist rp-qlist-wide">' + mq.part3.map(q => '<li>'+esc(q)+'</li>').join('') + '</ul>';
+        }
+        pQ += '</section>';
+      }
+
+      // ---- panel: transcript ----
+      let pTr = '';
+      if (hasTr) {
+        pTr = '<section class="rp-panel" id="tab-transcript" role="tabpanel" aria-labelledby="tab-transcript-btn">'
+          + '<div class="rp-sec-h"><h2>Transcript</h2><button class="rp-sec-link" id="copyTr">Copy transcript</button></div><div class="rp-chat">'
+          + m.transcript.map(t => {
+              const isAi = (t.role === 'ai' || t.role === 'assistant' || t.who === 'ai');
+              return '<div class="rp-msg '+(isAi?'ai':'me')+'"><span class="who">'+(isAi?'Examiner':'You')+'</span><p>'+esc(t.text || t.content || '')+'</p></div>';
+            }).join('') + '</div></section>';
+      }
+
+      $('topBar').innerHTML = top;
+      $('shell').innerHTML = '<main class="rp-wrap">' + hero + tabbar + pResults + pPractice + pQ + pTr + '</main>';
+
+      // ---- wiring ----
+      // theme and font are controlled from the shared nav's settings panel (same as every page);
+      // still follow theme changes made on other pages / tabs, live
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'vw_theme') document.documentElement.classList.toggle('dark', e.newValue === 'dark');
+      });
+      // on-page dark/light toggle (sun ↔ moon), kept in sync with the rest of the app
+      const themeBtn = $('themeBtn');
+      if (themeBtn) themeBtn.addEventListener('click', () => {
+        const dark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('vw_theme', dark ? 'dark' : 'light'); } catch (e) {}
+      });
+      const pdfBtn = $('pdfBtn');
+      if (pdfBtn) pdfBtn.addEventListener('click', async () => {
+        pdfBtn.disabled = true; pdfBtn.style.opacity = '.5';
+        try { await downloadPdf(m, radarVals, bn); }
+        catch (err) { console.error('[pdf]', err); alert('Could not build the PDF. Please try again.'); }
+        pdfBtn.disabled = false; pdfBtn.style.opacity = '';
+      });
+      wireShare(m, radarVals, bn);
+
+      // tabs
+      const tabBtns = Array.from(document.querySelectorAll('.rp-tab'));
+      const ind = document.querySelector('.rp-tab-ind');
+      function moveInd(){
+        const on = document.querySelector('.rp-tab[aria-selected="true"]');
+        if (!on || !ind) return;
+        ind.style.width = on.offsetWidth + 'px';
+        ind.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+      }
+      tabBtns.forEach(btn => btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        document.querySelectorAll('.rp-panel').forEach(p => p.classList.toggle('on', p.id === btn.getAttribute('data-panel')));
+        moveInd();
+      }));
+      window.addEventListener('resize', moveInd);
+      requestAnimationFrame(moveInd);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd).catch(() => {});
+
+      // dial + gauges + count-ups, after first paint
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const arc = document.querySelector('.rp-dial .arc');
+        if (arc) arc.style.strokeDashoffset = arc.getAttribute('data-target');
+        if ($('ovNum') && bn != null) countUp($('ovNum'), bn);
+        document.querySelectorAll('.rp-crit').forEach((el, i) => {
+          setTimeout(() => {
+            el.classList.add('in');
+            const g = el.querySelector('.g-arc');
+            if (g) g.style.strokeDashoffset = g.getAttribute('data-target');
+            const numEl = el.querySelector('.rp-gauge-num');
+            if (numEl) { const bv = numEl.getAttribute('data-band'); countUp(numEl, bv === '' ? null : Number(bv)); }
+          }, reduce ? 0 : 80 * i);
+        });
+      }));
+
+      // scroll-reveal for mistakes + chat lines
+      if ('IntersectionObserver' in window && !reduce) {
+        const io = new IntersectionObserver((entries) => entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        }), { threshold:.12 });
+        document.querySelectorAll('.rp-mis, .rp-msg').forEach(el => io.observe(el));
+      } else {
+        document.querySelectorAll('.rp-mis, .rp-msg').forEach(el => el.classList.add('in'));
+      }
+
+      // reveal-the-fix
+      document.querySelectorAll('.rp-reveal').forEach(btn => btn.addEventListener('click', () => {
+        btn.setAttribute('aria-expanded', 'true');
+        btn.closest('.rp-mis').classList.remove('veiled');
+      }));
+
+      // vocabulary accordion — click the header to expand definition / examples / tip / pronunciation
+      document.querySelectorAll('.rp-word .rp-word-top').forEach(top => {
+        const toggle = () => {
+          const w = top.closest('.rp-word');
+          const open = w.classList.toggle('open');
+          top.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        top.addEventListener('click', toggle);
+        top.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+        });
+      });
+
+      // pronunciation — same as the study page (VW.pronounce), with a plain speech-synthesis fallback
+      document.querySelectorAll('.rp-word-speak').forEach(btn => btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const word = btn.getAttribute('data-speak') || btn.closest('.rp-word')?.getAttribute('data-word') || '';
+        if (!word) return;
+        if (window.VW && VW.pronounce) { try { VW.pronounce(word, btn); return; } catch (err) {} }
+        if (!('speechSynthesis' in window)) return;
+        try {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(word);
+          u.lang = 'en-GB'; u.rate = .92;
+          btn.classList.add('speaking');
+          u.onend = u.onerror = () => btn.classList.remove('speaking');
+          speechSynthesis.speak(u);
+        } catch (err) { btn.classList.remove('speaking'); }
+      }));
+
+      // action plan (persisted per mock, same key as before)
+      const stepKey = 'vw_mock_steps_' + m.id;
+      let doneSet = new Set();
+      try { doneSet = new Set(JSON.parse(localStorage.getItem(stepKey) || '[]')); } catch (e) {}
+      function refreshProg(){
+        const total = document.querySelectorAll('.rp-step').length, doneN = document.querySelectorAll('.rp-step.done').length;
+        const cEl = $('planCount'), fEl = $('planFill');
+        if (cEl) cEl.textContent = doneN + ' of ' + total;
+        if (fEl) fEl.style.width = (total ? (doneN/total)*100 : 0) + '%';
+      }
+      document.querySelectorAll('.rp-step').forEach(step => {
+        const i = step.getAttribute('data-i'), btn = step.querySelector('.rp-step-check');
+        if (doneSet.has(i)) { step.classList.add('done'); btn.setAttribute('aria-pressed','true'); }
+        btn.addEventListener('click', () => {
+          const isDone = step.classList.toggle('done');
+          btn.setAttribute('aria-pressed', isDone ? 'true' : 'false');
+          if (isDone) doneSet.add(i); else doneSet.delete(i);
+          try { localStorage.setItem(stepKey, JSON.stringify(Array.from(doneSet))); } catch (e) {}
+          refreshProg();
+        });
+      });
+      refreshProg();
+
+      // copy transcript
+      const copyBtn = $('copyTr');
+      if (copyBtn) copyBtn.addEventListener('click', async () => {
+        const txt = (m.transcript || []).map(t => {
+          const isAi = (t.role === 'ai' || t.role === 'assistant' || t.who === 'ai');
+          return (isAi ? 'Examiner: ' : 'You: ') + (t.text || t.content || '');
+        }).join('\n\n');
+        try { await navigator.clipboard.writeText(txt); const old = copyBtn.textContent; copyBtn.textContent = 'Copied'; setTimeout(() => copyBtn.textContent = old, 1600); }
+        catch (e) { alert('Could not copy. Select the text manually.'); }
+      });
+
+      // recording
+      const path = m.recording_path;
+      const playBtn = $('rpPlay'), dlBtn = $('rpDl'), slot = $('rpAudio');
+      if (playBtn) playBtn.addEventListener('click', async () => {
+        playBtn.disabled = true; playBtn.textContent = 'Loading…';
+        const url = (window.VW && VW.mockRecordingUrl) ? await VW.mockRecordingUrl(path) : null;
+        if (url && slot) { slot.innerHTML = '<audio controls autoplay src="'+esc(url)+'"></audio>'; playBtn.remove(); }
+        else { playBtn.disabled = false; playBtn.textContent = '▶ Play'; alert('The recording is no longer available.'); }
+      });
+      if (dlBtn) dlBtn.addEventListener('click', async () => {
+        const lbl = dlBtn.textContent; dlBtn.disabled = true;
+        const url = (window.VW && VW.mockRecordingUrl) ? await VW.mockRecordingUrl(path) : null;
+        if (!url) { dlBtn.disabled = false; alert('The recording is no longer available.'); return; }
+        try {
+          const blob = await (await fetch(url)).blob();
+          const ext = (blob.type && blob.type.indexOf('mp4') > -1) ? 'mp4' : (blob.type && blob.type.indexOf('mpeg') > -1) ? 'mp3' : 'webm';
+          const obj = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = obj; a.download = 'mock-recording.'+ext; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(obj), 4000);
+        } catch (e) {
+          const a = document.createElement('a'); a.href = url; a.download = 'mock-recording.webm'; document.body.appendChild(a); a.click(); a.remove();
+        }
+        dlBtn.disabled = false; dlBtn.textContent = lbl;
+      });
+    }
+
+    async function boot(){
+      try { if (window.VW && VW.ready) await VW.ready; } catch (e) {}
+      try { if (window.VW && VW.initTheme) VW.initTheme(); } catch (e) {}   // profile theme wins, same as every other page
+      try { if (window.VW && VW.mountNav) VW.mountNav('Speaking'); } catch (e) {}   // the shared Flamona nav, same as every other page
+      const id = new URLSearchParams(location.search).get('id');
+      if (!id) { $('shell').innerHTML = stateHtml(ICON_LOCK, 'No report selected', 'Open a mock from your history to see its report.', true); return; }
+      const m = (window.VW && VW.mockGet) ? await VW.mockGet(id) : null;
+      if (!m) { $('shell').innerHTML = stateHtml(ICON_LOCK, 'Report not found', 'This report doesn\'t exist or you don\'t have access to it.', true); return; }
+      render(m);
+    }
+    boot();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flamona — Teaching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css?v=fl17">
+<link rel="stylesheet" href="teach.css?v=4">
+<link rel="stylesheet" href="dash.css?v=8">
+<link rel="stylesheet" href="exam.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="guard.js?v=3" defer></script>
+<script src="logo.js?v=4" defer></script>
+<script>(function(){try{var d=document.documentElement,s=d.style;if(localStorage.getItem('vw_theme')==='dark')d.classList.add('dark');var f=localStorage.getItem('vw_font'),M={inter:["'Inter',system-ui,sans-serif","Inter:wght@300..700"],system:["system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",0],serif:["'Lora',Georgia,serif","Lora:wght@400..600"],rounded:["'Nunito','Segoe UI',sans-serif","Nunito:wght@400..700"],montserrat:["'Montserrat',system-ui,sans-serif","Montserrat:wght@400..700"]};if(f&&M[f]){s.setProperty('--sans',M[f][0]);s.setProperty('--serif',M[f][0]);s.setProperty('--mono',M[f][0]);if(M[f][1]){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+M[f][1]+'&display=swap';document.head.appendChild(l);}}}catch(e){}})();</script>
+</head>
+<body>
+
+<div class="dash" id="dash" hidden>
+  <div class="rail-scrim" id="scrim"></div>
+
+  <!-- ============ the rail ============ -->
+  <aside class="dash-rail">
+    <div class="rail-top">
+      <img src="logo.png" alt="" class="brandlogo" id="railLogo">
+      <span class="rail-name open-only">Flamona</span>
+      <span class="grow open-only" style="flex:1"></span>
+      <button class="rail-icon open-only" id="railClose" title="Collapse menu" aria-label="Collapse menu">&lsaquo;</button>
+    </div>
+
+    <div class="rail-expand"><button id="railOpen" title="Expand menu" aria-label="Expand menu">&rsaquo;</button></div>
+
+    <div class="rail-search open-only">
+      <div>
+        <span aria-hidden="true">&#8981;</span>
+        <input id="railQ" placeholder="Search students, material…" autocomplete="off" aria-label="Search">
+      </div>
+    </div>
+
+    <nav class="rail-nav">
+      <div class="rail-head open-only">Teaching</div>
+
+      <button class="rail-row on" data-view="progress" title="Progress">
+        <span class="ic" aria-hidden="true">&#9684;</span>
+        <span class="nm open-only">Progress</span>
+        <span class="rt open-only" id="railAvg"></span>
+      </button>
+
+      <button class="rail-row" data-view="class" title="Class">
+        <span class="ic" aria-hidden="true">&#8983;</span>
+        <span class="nm open-only">Class</span>
+        <span class="rt open-only" id="railClasses"></span>
+      </button>
+      <div class="rail-sub open-only" id="railClassList" hidden></div>
+
+      <button class="rail-row" data-view="chat" title="Chat">
+        <span class="ic" aria-hidden="true">&#9677;</span>
+        <span class="nm open-only">Chat</span>
+        <span class="pill open-only" id="railUnread" hidden>0</span>
+      </button>
+
+      <div class="rail-head open-only">Materials</div>
+      <div class="rail-rule"></div>
+
+      <button class="rail-row" data-view="vocab" title="Vocab Book">
+        <span class="ic" aria-hidden="true">&#9714;</span>
+        <span class="nm open-only">Vocab Book</span>
+        <span class="note open-only" id="railQuota"></span>
+      </button>
+      <button class="rail-row" data-view="article" title="Article">
+        <span class="ic" aria-hidden="true">&#9707;</span>
+        <span class="nm open-only">Article</span>
+      </button>
+      <button class="rail-row" data-view="listening" title="Listening">
+        <span class="ic" aria-hidden="true">&#9673;</span>
+        <span class="nm open-only">Listening</span>
+      </button>
+      <button class="rail-row soon" data-view="speaking" title="Speaking">
+        <span class="ic" aria-hidden="true">&#9676;</span>
+        <span class="nm open-only">Speaking</span>
+        <span class="note open-only">Soon</span>
+      </button>
+    </nav>
+
+    <div class="rail-quota open-only" id="quotaBox"></div>
+
+    <div class="rail-me">
+      <span class="ava" id="meAva">T</span>
+      <span class="who open-only">
+        <b id="meName">Teacher</b>
+        <span>Teacher</span>
+      </span>
+      <button class="rail-icon open-only" id="meMenu" title="Settings" aria-label="Settings">&#9881;</button>
+    </div>
+  </aside>
+
+  <!-- ============ the page ============ -->
+  <div class="dash-main">
+    <header class="dash-head">
+      <div class="in">
+        <button class="icon-btn burger" id="burger" title="Menu" aria-label="Menu">&#9776;</button>
+        <div style="min-width:0">
+          <div class="crumb" id="crumb">Teaching</div>
+          <b class="ttl" id="pageTitle">Progress</b>
+        </div>
+        <span class="grow"></span>
+        <button class="icon-btn" id="refreshBtn" title="Refresh" aria-label="Refresh">&#8635;</button>
+        <button class="btn-quiet" id="actB">Export report</button>
+        <button class="btn btn-primary btn-sm" id="actA">Set homework</button>
+      </div>
+    </header>
+
+    <main class="dash-body">
+
+      <!-- ---------------- progress ---------------- -->
+      <section class="view on" id="v-progress">
+        <div class="view-intro">
+          <h1>Where your classes stand</h1>
+          <p>Every class as a single number, and the weekly report behind it. Nothing on this page is visible to your students.</p>
+        </div>
+        <div class="stat-strip" id="pStats"></div>
+
+        <div class="row-head"><h2>Class by class</h2><span class="grow"></span><span class="label" id="pClsLabel"></span></div>
+        <div class="list" id="pClasses"><div class="loading">Loading…</div></div>
+
+        <div class="row-head"><h2>Overall report</h2><span class="grow"></span><span class="label">Last 8 weeks</span></div>
+        <div class="report-grid">
+          <div class="side-card">
+            <h3 style="font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:-.01em">Homework completed</h3>
+            <p style="font-size:13px;color:var(--ink-muted);line-height:1.6;margin-top:5px">Share of set work finished at the score you asked for.</p>
+            <div class="chart" id="pChart"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="side-card">
+              <span class="cap">This week</span>
+              <div id="pSummary"></div>
+            </div>
+            <div class="side-card quiet">
+              <span class="cap">Needs attention</span>
+              <div id="pAttention"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------- class ---------------- -->
+      <section class="view" id="v-class">
+        <div class="view-intro">
+          <h1 id="cTitle">Your class</h1>
+          <p>Homework, the roll and the join code. Students see only the work you hand them.</p>
+        </div>
+        <div class="chips" id="cPills" style="margin:24px 0 22px"></div>
+        <div id="cBody"><div class="loading">Loading…</div></div>
+      </section>
+
+      <!-- ---------------- chat ---------------- -->
+      <section class="view" id="v-chat">
+        <div class="chat-grid" id="chatGrid">
+          <div class="chat-pane list-pane">
+            <div class="top">
+              <div class="t">
+                <b>Conversations</b><span class="grow" style="flex:1"></span>
+                <button class="btn-quiet" id="newGroup">+ New group</button>
+              </div>
+              <div class="seg">
+                <button class="on" data-tab="groups">Groups</button>
+                <button data-tab="direct">Direct</button>
+              </div>
+            </div>
+            <div class="chat-list" id="chatList"><div class="loading">Loading…</div></div>
+          </div>
+          <div class="chat-pane thread-pane">
+            <div class="thread-head" id="threadHead"></div>
+            <div class="thread" id="thread"></div>
+            <div class="composer" id="composer" hidden>
+              <div class="box">
+                <textarea id="draft" rows="1" placeholder="Write a message…"></textarea>
+                <button class="send" id="sendBtn" title="Send" aria-label="Send">&uarr;</button>
+              </div>
+              <span class="note" id="composerNote"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------- vocab book ---------------- -->
+      <section class="view" id="v-vocab">
+        <div class="view-intro">
+          <h1>Make a vocabulary book with AI</h1>
+          <p>Upload a photo of a page or paste your own list. Flamona writes the meanings, the phonetics and an example for every word — you read it over and deploy it to a class.</p>
+        </div>
+        <div class="make-grid">
+          <div class="make">
+            <h3>What should it learn from</h3>
+            <p>A photo of a coursebook page, a screenshot, or plain text. Both together is fine.</p>
+            <div class="drop" id="vDrop">
+              <div class="up" aria-hidden="true">&uarr;</div>
+              <b>Drop an image here</b>
+              <span>PNG or JPG up to 8&nbsp;MB · photographed pages are read too</span>
+            </div>
+            <input type="file" id="vFile" accept="image/png,image/jpeg,image/webp" hidden>
+            <div class="fr">
+              <label for="vText">Or paste the text</label>
+              <textarea id="vText" placeholder="ambitious — bold — reluctant — thorough …" style="min-height:120px"></textarea>
+              <span class="hint">One word per line, or separated by commas. Uzbek meanings are written for you.</span>
+            </div>
+          </div>
+          <div class="make">
+            <h3>How it should come out</h3>
+            <div class="fr"><label>Where it goes</label><div class="chips" id="vTarget"></div>
+              <span class="hint" id="vTargetNote"></span></div>
+            <div class="fr"><label for="vTitle">Book title</label><input id="vTitle" maxlength="140" placeholder="Describing people"></div>
+            <div class="fr"><label for="vUnit">Unit name</label>
+              <input id="vUnit" maxlength="80" placeholder="Unit 1 — feelings and actions">
+              <span class="hint">Every book is a list of units, the way the Essential books are.</span></div>
+            <div class="fr"><label>Level</label><div class="chips" id="vLevel"></div></div>
+            <div class="fr"><label>How many words</label><div class="chips" id="vCount"></div></div>
+            <div class="fr"><label>Who can see it</label><div class="chips" id="vVis"></div></div>
+            <div class="fr"><label for="vNote">Anything else</label>
+              <textarea id="vNote" maxlength="400" placeholder="Phrasal verbs only. Keep the examples about school life." style="min-height:76px"></textarea></div>
+            <div class="foot">
+              <button class="btn btn-primary btn-block" id="vGo">Generate the book</button>
+              <p class="hint" id="vMsg" style="margin-top:10px">It comes back as a draft. Nothing reaches a student until you deploy it.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-head"><h2>Your books</h2><span class="grow"></span><span class="label" id="vBooksLabel"></span></div>
+        <div class="list" id="vBooks"><div class="loading">Loading…</div></div>
+      </section>
+
+      <!-- ---------------- article ---------------- -->
+      <section class="view" id="v-article">
+        <div class="view-intro">
+          <h1>Write an article and deploy it</h1>
+          <p>Paste the text, fill in what goes around it, and hand it to a class. Private articles cannot be copied, printed or screenshotted by students.</p>
+        </div>
+        <div class="make-grid wide">
+          <div class="make">
+            <div class="two">
+              <div class="fr" style="margin-top:0"><label for="aTitle">Title</label><input id="aTitle" maxlength="140" placeholder="Why cities are getting quieter"></div>
+              <div class="fr" style="margin-top:0"><label for="aSource">Source / author</label><input id="aSource" maxlength="140" placeholder="Optional — where it came from"></div>
+            </div>
+            <div class="fr"><label for="aSummary">One line about it</label><input id="aSummary" maxlength="300" placeholder="What the reading is about, in a sentence"></div>
+            <div class="fr"><label for="aBody">The article</label>
+              <textarea id="aBody" placeholder="Paste or write it here. Blank lines start a new paragraph." style="min-height:260px;font-size:15.5px;line-height:1.75"></textarea>
+              <span class="hint" id="aCount">0 words · reading time is worked out for you</span></div>
+
+            <p class="hint" style="margin-top:14px">Once it is deployed your students read it in the Articles reader they
+              already know — the questions, the summary task, the speaking task and the word list are written for them there,
+              the same as for every other article on Flamona. Nothing to fill in here.</p>
+          <div class="sticky-side" style="display:flex;flex-direction:column;gap:14px;min-width:0">
+            <div class="make">
+              <h3 style="font-size:17px">Deploy</h3>
+              <div class="fr"><label>Level</label><div class="chips" id="aLevel"></div></div>
+              <div class="fr"><label>Who can see it</label><div class="chips" id="aVis"></div>
+                <span class="hint" id="aVisNote"></span></div>
+              <div class="fr"><label>Hand it to</label><div id="aClasses" style="display:grid;gap:9px"></div></div>
+              <div class="dotline" style="margin-top:22px">
+                <button class="btn btn-primary" id="aGo" style="flex:1;min-width:140px">Deploy article</button>
+                <button class="btn-quiet" id="aDraft">Save draft</button>
+              </div>
+              <p class="msg" id="aMsg" style="margin-top:10px"></p>
+            </div>
+            <div class="side-card quiet">
+              <span class="cap">Already deployed</span>
+              <div id="aList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------- listening ---------------- -->
+      <section class="view" id="v-listening">
+        <div class="view-intro">
+          <h1>Set a listening</h1>
+          <p>A link or an audio file, a transcript, and the questions that go with it. Private listening plays inside Flamona and is never handed over as a file.</p>
+        </div>
+        <div class="make-grid wide">
+          <div class="make">
+            <div class="fr" style="margin-top:0"><label for="lTitle">Title</label><input id="lTitle" maxlength="140" placeholder="A phone call about a delivery"></div>
+            <div class="fr"><label for="lUrl">Video or audio link</label>
+              <input id="lUrl" maxlength="400" placeholder="https://youtube.com/watch?v=…">
+              <span class="hint">YouTube, Vimeo or a direct audio file.</span></div>
+            <div class="fr"><label for="lSummary">One line about it</label><input id="lSummary" maxlength="300" placeholder="Optional — what they will hear"></div>
+            <div class="fr"><label for="lText">Transcript</label>
+              <textarea id="lText" placeholder="Optional, but it is what makes the listening useful afterwards." style="min-height:180px;line-height:1.7"></textarea></div>
+
+            <p class="hint" style="margin-top:14px">Deployed listening opens in the Listening player your students already use,
+              and its questions are written there — the same ones every other clip gets.</p>
+          <div class="sticky-side" style="min-width:0">
+            <div class="make">
+              <h3 style="font-size:17px">Deploy</h3>
+              <div class="fr"><label>Level</label><div class="chips" id="lLevel"></div></div>
+              <div class="fr"><label>Who can see it</label><div class="chips" id="lVis"></div></div>
+              <div class="fr"><label>Hand it to</label><div id="lClasses" style="display:grid;gap:9px"></div></div>
+              <div class="foot">
+                <button class="btn btn-primary btn-block" id="lGo">Deploy listening</button>
+                <p class="msg" id="lMsg" style="margin-top:10px"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-head"><h2>Your listening</h2><span class="grow"></span><span class="label" id="lLabel"></span></div>
+        <div class="list" id="lList"></div>
+      </section>
+
+      <!-- ---------------- speaking ---------------- -->
+      <section class="view" id="v-speaking">
+        <div class="view-intro"><h1>Speaking</h1></div>
+        <div class="soon-box">
+          <span class="tag">Coming soon</span>
+          <b>Speaking tasks are not open yet</b>
+          <p>Students will record an answer to a prompt you set, and Flamona will mark fluency, pronunciation and range before you see it. Nothing to set up here for now.</p>
+          <button class="btn btn-ghost" id="soonBtn" style="margin-top:22px">Tell me when it opens</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- not a teacher -->
+<div class="wrap gate" id="gate" hidden>
+  <h1>This side is for teachers</h1>
+  <p>Your account is set up as a student, so there is nothing to teach with here. If you meant to be a teacher, change it in Settings and this page opens up.</p>
+  <div class="actions"><a class="btn btn-primary" href="dashboard.html">Back to your dashboard</a>
+    <a class="btn btn-ghost" href="profile.html">Settings</a></div>
+</div>
+
+<script src="data-loader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vw-config.js"></script>
+<script src="vw.js?v=dash4"></script>
+<script src="vw-extra.js?v=2"></script>
+<script src="teach.js?v=4"></script>
+<script src="dash.js?v=3"></script>
+<script src="notice.js?v=2" defer></script>
+</body>
+</html>

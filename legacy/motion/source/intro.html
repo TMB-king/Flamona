@@ -1,0 +1,294 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Flamona · motion entrance</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden}
+  canvas{display:block}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<script>
+/* ============================================================
+   Flamona — motion entrance.
+   A road draws itself, a girih rosette builds on it, the rosette
+   folds into the mark's ring, and the road becomes the rule under
+   the wordmark. Ink and paper only. 3.0s at 60fps.
+   Deterministic: render(t) draws frame at time t, nothing else.
+   ============================================================ */
+const Q = new URLSearchParams(location.search);
+const W = +Q.get('w') || 1920;
+const H = +Q.get('h') || 1080;
+const DARK = Q.get('theme') !== 'light';
+const DUR = 3.0;
+
+const PAPER = '#FAFAFB', INK = '#111113';
+const BG = DARK ? INK : PAPER;
+const FG = DARK ? PAPER : INK;
+
+const cv = document.getElementById('c');
+cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+
+/* ---------- layout ---------- */
+const S  = Math.min(W, H) / 1080;
+const cx = W / 2;
+const yc = H * 0.5 + 19 * S;
+const RING_Y = yc - 158 * S;
+const RING_R = 132 * S;
+const WORD_Y = yc + 118 * S;       // baseline
+const RULE_Y = yc + 196 * S;
+const LAB_Y  = yc + 244 * S;
+const RULE_HALF = 80 * S;
+const ROSE_R = 246 * S;
+
+/* ---------- easing ---------- */
+const cl = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const oc = p => 1 - Math.pow(1 - p, 3);
+const oq = p => 1 - Math.pow(1 - p, 4);
+const io = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const mix = (a, b, k) => a + (b - a) * k;
+
+/* ---------- geometry ---------- */
+function poly(cx, cy, R, n, rot) {
+  const p = [];
+  for (let i = 0; i < n; i++) { const a = rot + i * 2 * Math.PI / n; p.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R]); }
+  return p;
+}
+function star8(cx, cy, R, rot) {
+  const p = [], inner = R * 0.5412;
+  for (let i = 0; i < 16; i++) { const a = rot + i * Math.PI / 8; const r = (i % 2) ? inner : R; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+  return p;
+}
+/* stroke a polyline only up to fraction p of its length */
+function strokePartial(pts, p, closed) {
+  if (p <= 0) return;
+  const n = closed ? pts.length : pts.length - 1;
+  let total = 0; const segs = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    segs.push([a, b, d]); total += d;
+  }
+  let want = total * p;
+  ctx.beginPath();
+  for (const [a, b, d] of segs) {
+    if (want <= 0) break;
+    ctx.moveTo(a[0], a[1]);
+    if (want >= d) { ctx.lineTo(b[0], b[1]); want -= d; }
+    else { const k = want / d; ctx.lineTo(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k); want = 0; }
+  }
+  ctx.stroke();
+}
+
+/* ---------- the owl ---------- */
+const owl = new Image();
+let owlReady = false;
+owl.onload = () => { owlReady = true; };
+owl.src = DARK ? 'owl-light.svg' : 'owl-ink.svg';
+
+/* ---------- type ---------- */
+const DISPLAY = '"Lora","Fraunces",Georgia,serif';
+const MONO    = '"Liberation Mono","DM Mono",monospace';
+
+/* draw a run of letters, each with its own dy / alpha, centred on cx */
+function letters(text, font, size, ls, baseline, per) {
+  ctx.font = `${font}`;
+  ctx.letterSpacing = ls + 'px';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  const ws = [...text].map(ch => ctx.measureText(ch).width);
+  const total = ws.reduce((a, b) => a + b, 0) - ls;   // trailing spacing trimmed
+  let x = cx - total / 2;
+  [...text].forEach((ch, i) => {
+    const { dy, a } = per(i);
+    if (a > 0.001 && ch !== ' ') {
+      ctx.globalAlpha = a;
+      ctx.fillText(ch, x, baseline + dy);
+      ctx.globalAlpha = 1;
+    }
+    x += ws[i];
+  });
+  ctx.letterSpacing = '0px';
+}
+
+/* ---------- e-corner brackets ---------- */
+function eCorner(ox, oy, sx, sy, a) {
+  if (a <= 0.002) return;
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.strokeStyle = FG;
+  ctx.translate(ox, oy);
+  ctx.scale(sx, sy);
+  for (let n = 0; n < 2; n++) {
+    const o = n * 13 * S, len = (84 - n * 20) * S, cut = (22 + n * 3) * S;
+    ctx.lineWidth = (n ? 1.6 : 2.4) * S;
+    ctx.beginPath();
+    ctx.moveTo(o + len, o);
+    ctx.lineTo(o + cut, o);
+    ctx.lineTo(o, o + cut);
+    ctx.lineTo(o, o + len);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ============================================================
+   one frame
+   ============================================================ */
+function render(t) {
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = FG;
+  ctx.fillStyle = FG;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  /* --- e-corners, last to arrive --- */
+  const cg = oc(seg(t, 1.74, 2.56)) * 0.22;
+  const m = 58 * S;
+  eCorner(m, m, 1, 1, cg);
+  eCorner(W - m, H - m, -1, -1, cg);
+
+  /* --- the girih rosette --- */
+  const g = seg(t, 0.40, 1.18);
+  const k = io(seg(t, 1.05, 1.62));          // the fold
+  if (g > 0 && k < 1) {
+    const sc = 1 - 0.64 * k;
+    const rot = -0.26 + 0.26 * oc(g) + 0.20 * k;
+    const al = (1 - Math.pow(k, 1.4));
+    ctx.save();
+    ctx.globalAlpha = al;
+    ctx.lineWidth = 2.0 * S;
+    const R = ROSE_R * sc;
+
+    /* spokes, growing outward with a stagger */
+    for (let i = 0; i < 8; i++) {
+      const gg = oc(cl((g - i * 0.024) / 0.40));
+      if (gg <= 0) continue;
+      const a = rot + i * Math.PI / 4;
+      const r0 = R * 0.16, r1 = mix(r0, R * 1.30, gg);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r0, RING_Y + Math.sin(a) * r0);
+      ctx.lineTo(cx + Math.cos(a) * r1, RING_Y + Math.sin(a) * r1);
+      ctx.stroke();
+    }
+    /* the eight-point star */
+    ctx.lineWidth = 3.4 * S;
+    strokePartial(star8(cx, RING_Y, R * 0.92, rot - Math.PI / 2), oc(cl((g - 0.16) / 0.64)), true);
+    /* outer octagon */
+    ctx.lineWidth = 2.2 * S;
+    strokePartial(poly(cx, RING_Y, R * 1.30, 8, rot + Math.PI / 8), oc(cl((g - 0.40) / 0.56)), true);
+    /* inner octagon */
+    strokePartial(poly(cx, RING_Y, R * 0.34, 8, rot), oc(cl((g - 0.30) / 0.46)), true);
+    ctx.restore();
+  }
+
+  /* --- the road: draws out, then becomes the rule --- */
+  {
+    const open = W * 0.52 * oq(seg(t, 0.02, 0.60));
+    const half = mix(open, RULE_HALF, k);
+    const y = mix(RING_Y, RULE_Y, k);
+    if (half > 0.5) {
+      ctx.save();
+      ctx.globalAlpha = mix(1, 0.55, k);
+      ctx.lineWidth = mix(2.2, 2.0, k) * S;
+      ctx.beginPath();
+      ctx.moveTo(cx - half, y);
+      ctx.lineTo(cx + half, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* --- the ring closes --- */
+  {
+    const r = seg(t, 1.12, 1.70);
+    if (r > 0) {
+      const sweep = oq(r);
+      const sc = 1 + 0.05 * (1 - oc(seg(t, 1.12, 1.86)));
+      ctx.save();
+      ctx.lineWidth = 3.6 * S;
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(cx, RING_Y, RING_R * sc, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * sweep);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* --- one ripple when the ring closes --- */
+  {
+    const rp = seg(t, 1.64, 2.24);
+    if (rp > 0 && rp < 1) {
+      ctx.save();
+      ctx.globalAlpha = 0.26 * (1 - rp);
+      ctx.lineWidth = 1.8 * S;
+      ctx.beginPath();
+      ctx.arc(cx, RING_Y, RING_R * (1 + 0.95 * oq(rp)), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* --- the owl --- */
+  if (owlReady) {
+    const o = oc(seg(t, 1.36, 1.88));
+    if (o > 0) {
+      ctx.imageSmoothingQuality = 'high';
+      const s = (0.88 + 0.12 * o) * RING_R * 1.30;
+      ctx.save();
+      ctx.globalAlpha = o;
+      ctx.drawImage(owl, cx - s / 2, RING_Y - s / 2, s, s);
+      ctx.restore();
+    }
+  }
+
+  /* --- the wordmark, letter by letter --- */
+  {
+    const wt = seg(t, 1.48, 2.20);
+    if (wt > 0) {
+      const size = 132 * S;
+      const ls = (0.155 * (1 - oc(wt)) + 0.012) * size;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, WORD_Y - size * 1.16, W, size * 1.44);
+      ctx.clip();
+      letters('Flamona', `700 ${size}px ${DISPLAY}`, size, ls, WORD_Y, i => {
+        const e = oc(cl((wt - i * 0.052) / 0.54));
+        return { dy: (1 - e) * size * 1.08, a: e };
+      });
+      ctx.restore();
+    }
+  }
+
+  /* --- the line under it --- */
+  {
+    const lb = seg(t, 1.98, 2.52);
+    if (lb > 0) {
+      const size = 24 * S;
+      letters('LIFELONG LEARNING', `500 ${size}px ${MONO}`, size, 0.44 * size, LAB_Y, i => {
+        const e = oc(cl((lb - i * 0.020) / 0.42));
+        return { dy: 0, a: e * 0.72 };
+      });
+    }
+  }
+}
+
+/* ---------- drivers ---------- */
+window.__ready = () => owlReady;
+window.__render = t => { render(t); };
+window.__dur = DUR;
+
+/* live preview when opened by hand */
+if (Q.get('still') === null && Q.get('auto') !== '0') {
+  let t0 = null;
+  const loop = ts => {
+    if (t0 === null) t0 = ts;
+    const t = ((ts - t0) / 1000) % (DUR + 0.9);
+    render(Math.min(t, DUR));
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+</script>
+</body></html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flamona — Material</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css?v=fl17">
+<link rel="stylesheet" href="teach.css?v=4">
+<link rel="stylesheet" href="dash.css?v=8">
+<link rel="stylesheet" href="matview.css?v=1">
+<link rel="stylesheet" href="exam.css?v=1">
+<link rel="stylesheet" href="reader.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="guard.js?v=3" defer></script>
+<script>(function(){try{var d=document.documentElement,s=d.style;if(localStorage.getItem('vw_theme')==='dark')d.classList.add('dark');if(localStorage.getItem('vw_nav_pos')!=='top')d.classList.add('nav-side');if(localStorage.getItem('vw_side_mini')==='1')d.classList.add('side-mini');requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('vw-anim')})});var f=localStorage.getItem('vw_font'),M={inter:["'Inter',system-ui,sans-serif","Inter:wght@300..700"],system:["system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",0],serif:["'Lora',Georgia,serif","Lora:wght@400..600"],rounded:["'Nunito','Segoe UI',sans-serif","Nunito:wght@400..700"],montserrat:["'Montserrat',system-ui,sans-serif","Montserrat:wght@400..700"]};if(f&&M[f]){s.setProperty('--sans',M[f][0]);s.setProperty('--serif',M[f][0]);s.setProperty('--mono',M[f][0]);if(M[f][1]){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+M[f][1]+'&display=swap';document.head.appendChild(l);}}}catch(e){}})();</script>
+<script src="logo.js?v=4" defer></script>
+</head>
+<body>
+
+<div class="mat-bar">
+  <a class="mat-back" id="topBack" href="my-class.html">&larr; Back</a>
+  <b class="mat-name" id="barTitle"></b>
+  <span class="mat-pct" id="barPct"></span>
+</div>
+
+<main class="wrap" id="main" hidden>
+  <div class="panel" id="lockNote" hidden style="margin:24px 0 0;border-style:dashed">
+    <h3 style="font-size:16px">This one is not for passing on</h3>
+    <div class="note" style="margin:6px 0 0">Your teacher shared it with you and nobody else. Copying, printing, saving and screenshots are
+      turned off on this page, your name is written across it, and anything you try is reported. Read it as many times as you like.</div>
+  </div>
+
+  <div id="view"><div class="loading">Loading…</div></div>
+</main>
+
+<div class="wrap gate" id="gate" hidden>
+  <h1 id="gateTitle">Not for you, this one</h1>
+  <p id="gateBody">Either this material was never shared with you, or your teacher has taken it back. If you think it should be here, ask them to share it again.</p>
+  <a class="btn btn-primary" href="my-class.html">My class</a>
+</div>
+
+<script src="data-loader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vw-config.js"></script>
+<script src="vw.js?v=dash4"></script>
+<script src="vw-extra.js?v=2"></script>
+<script src="teach.js?v=4"></script>
+<script src="reader.js?v=1"></script>
+<script src="matview.js?v=1"></script>
+<script src="protect.js?v=1"></script>
+<script>
+/* This page is the single-material view: a link from a chat message, a
+   teacher previewing their own work, a bookmark. It draws through
+   VW.matview, exactly as the class page does — one book, one look. */
+VW.boot(async function () {
+  VW.initTheme();
+  if (!VW.requireAuth()) return;
+  const $ = T.$;
+
+  let id = null;
+  try { id = new URLSearchParams(location.search).get('m'); } catch (e) {}
+  if (!id) { $('gate').hidden = false; VW.mountFooter(); return; }
+
+  const d = await VW.material.open(id);
+  if (!d || !d.ok) {
+    $('gate').hidden = false;
+    if (!(d && d.error === 'forbidden')) {
+      $('gateTitle').textContent = 'Nothing here';
+      $('gateBody').textContent = 'This material has been deleted, or the link is wrong.';
+    }
+    VW.mountFooter();
+    return;
+  }
+
+  const m = d.material || {}, mine = !!d.mine;
+  $('main').hidden = false;
+  document.title = 'Flamona — ' + (m.title || 'Material');
+  $('barTitle').textContent = m.title || 'Material';
+
+  /* A student who is in the class reads it inside the class, where the rail
+     and the ranking are. This page only carries the ones that arrive by
+     link. */
+  const shown = VW.matview.render($('view'), d, {
+    backLabel: mine ? 'My material' : 'My class',
+    onBack: function () { location.href = mine ? 'teacher.html?v=vocab' : 'my-class.html'; },
+    onDone: function () { $('barPct').textContent = 'read'; }
+  });
+  /* A reading or a clip took the whole screen; this page's own chrome would
+     only sit behind it. */
+  if (shown && shown.fullscreen) { $('main').hidden = true; return; }
+
+  if (mine) {
+    $('topBack').textContent = '← Back to my material';
+    $('topBack').href = 'teacher.html?v=vocab';
+  } else {
+    $('topBack').textContent = '← Back to my class';
+    $('topBack').href = 'my-class.html';
+    $('barPct').textContent = (d.progress && d.progress.done_at) ? 'read'
+      : (T.pct(d.progress && d.progress.pct) ? T.pct(d.progress.pct) + '% read' : '');
+
+    /* ---------- locking it down ----------
+       Shared with you and nobody else: no copying, no printing, and your
+       name written across it. */
+    $('lockNote').hidden = false;
+    const me = VW.auth.current() || {};
+    const bodyEl = $('view').querySelector('[data-body]') || $('view');
+    Protect.on(bodyEl, {
+      id: id,
+      name: (me.name || 'Flamona') + (me.username ? ' @' + me.username : ''),
+      stamp: new Date().toLocaleString()
+    });
+  }
+
+  VW.mountFooter();
+});
+</script>
+</body>
+</html>

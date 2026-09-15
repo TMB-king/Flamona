@@ -1,27 +1,12 @@
-# Flamona — what Vercel should NOT upload.
-# The site is plain static HTML/JS: everything below is source material,
-# tooling or dead weight that the browser never asks for.
-
-# the unfinished Next.js rewrite (its package.json can confuse framework detection)
-flamona-next/
-
-# content pipeline, local tooling and edge function sources — these run on
-# Supabase or on a laptop, never in the browser
-scripts/
-content/
-supabase-functions/
-*.py
-
-# docs, reports and prompts
-docs/
-*.md
-*.docx
-
-# stale copies and scratch that must never reach production
-*.bak
-_to_delete/
+# Production is deployed from the release bundle (see setup.sh); nothing here is uploaded by git.
+legacy/
 _archive/
-audit/
+_to_delete/
+Claude outputs/
+marketing/
+*.md
+*.tar.gz
+*.zip
 .git/
 node_modules/
 .env

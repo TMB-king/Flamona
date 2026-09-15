@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Log in or create your Flamona account." />
+<title>Sign in — Flamona</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://vocabworld.app/auth">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flamona">
+<meta property="og:url" content="https://vocabworld.app/auth">
+<meta property="og:title" content="Sign in — Flamona">
+<meta property="og:description" content="Log in or create your Flamona account.">
+<meta property="og:image" content="https://vocabworld.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign in — Flamona">
+<meta name="twitter:description" content="Log in or create your Flamona account.">
+<meta name="twitter:image" content="https://vocabworld.app/assets/og.png">
+<script src="guard.js?v=3" defer></script>
+
+<script>(function(){try{var t=localStorage.getItem('vw_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light')?t:'light');}catch(e){}})();</script>
+
+<style>
+  [data-theme="light"] {
+    --bg:#ffffff; --surface:#fafafa; --text:#0a0a0a; --muted:#5f5f63; --faint:#9a9a9f;
+    --line:rgba(0,0,0,.12); --line-2:rgba(0,0,0,.24); --inv-bg:#0a0a0a; --inv-text:#ffffff;
+    --gridc:rgba(0,0,0,.05); --orb:rgba(0,0,0,.05);
+    --danger:#b42318; --ok:#0a7d3c;
+  }
+  [data-theme="dark"] {
+    --bg:#0a0a0a; --surface:#141414; --text:#f4f4f5; --muted:#a2a2a8; --faint:#6a6a70;
+    --line:rgba(255,255,255,.14); --line-2:rgba(255,255,255,.26); --inv-bg:#f4f4f5; --inv-text:#0a0a0a;
+    --gridc:rgba(255,255,255,.05); --orb:rgba(255,255,255,.06);
+    --danger:#ff6b5e; --ok:#5cd08a;
+  }
+  :root { --font-display:'Space Grotesk',system-ui,sans-serif; --font-body:'Inter',system-ui,-apple-system,sans-serif; --ease:cubic-bezier(.22,.61,.36,1); }
+
+  *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+  /* mid-transition the card is briefly taller than the viewport; without a
+     reserved gutter that one frame of scrollbar shifts the whole page sideways */
+  html { scrollbar-gutter:stable; }
+  body {
+    font-family:var(--font-body); background:var(--bg); color:var(--text); line-height:1.6;
+    -webkit-font-smoothing:antialiased; min-height:100vh; display:flex; flex-direction:column;
+    transition:background-color .4s var(--ease), color .4s var(--ease);
+  }
+  a { color:inherit; text-decoration:none; }
+  svg { display:block; }
+  :focus-visible { outline:2px solid var(--text); outline-offset:3px; border-radius:4px; }
+
+  /* background grid + orbs (matches landing) */
+  @keyframes gridmove { to { transform:translate(54px,54px); } }
+  @keyframes drift1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(8vw,6vh) scale(1.12)} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-7vw,-6vh) scale(1.08)} }
+  @keyframes up { from{opacity:0; transform:translateY(22px)} to{opacity:1; transform:none} }
+  .bgfx { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+  .bgfx .grid { position:absolute; inset:-54px; background-image:linear-gradient(var(--gridc) 1px, transparent 1px),linear-gradient(90deg, var(--gridc) 1px, transparent 1px); background-size:54px 54px; animation:gridmove 40s linear infinite; }
+  .bgfx .orb1 { position:absolute; top:-14%; left:-10%; width:54vw; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, var(--orb) 0%, transparent 68%); animation:drift1 30s ease-in-out infinite; }
+  .bgfx .orb2 { position:absolute; bottom:-18%; right:-12%; width:60vw; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, var(--orb) 0%, transparent 68%); animation:drift2 38s ease-in-out infinite; }
+
+  /* layout: owl image left (big), card right */
+  main { flex:1; display:flex; align-items:center; justify-content:center; padding:24px clamp(20px,5vw,40px) 60px; }
+  .wrap { width:100%; max-width:1100px; display:flex; align-items:center; justify-content:center; gap:clamp(28px,5vw,64px); }
+  .owl-panel {
+    flex:1 1 0; min-width:0; max-width:600px; overflow:hidden;
+    background:#ffffff; border:1px solid rgba(0,0,0,.1); border-radius:26px;
+    padding:clamp(18px,3vw,30px);
+    box-shadow:0 24px 60px -30px rgba(0,0,0,.35);
+    display:grid; place-items:center;
+    animation:up .8s var(--ease) backwards;
+  }
+  .owl-panel img { display:block; width:100%; max-width:560px; height:auto; }
+
+  /* ---- signing up: the owl bows out and the card takes the whole stage ----
+     Eight questions in a 448px column make a very tall page. Once the visitor
+     has committed to creating an account the picture has done its job, so it
+     shrinks away while the card grows into the space it leaves. The growth is
+     the point, which is why the gap, the panel and the card width all animate
+     together instead of snapping. */
+  /* One move, one speed. Every property that changes between the two states —
+     the owl's opacity, its width, the gap, the card's width — runs on the same
+     duration and the same curve with no delays, so the picture dissolving and
+     the card growing read as a single slow gesture instead of two. */
+  .wrap, .owl-panel, .owl-panel img, .card { transition-duration:.9s; transition-timing-function:var(--ease); }
+  .wrap { transition-property:gap, max-width; }
+  .owl-panel { transition-property:opacity, max-width, transform, padding, border-width; }
+  .owl-panel img { transition-property:opacity, transform; }
+  @media (min-width:921px) {
+    body.reg .wrap { gap:0; max-width:780px; }
+    body.reg .owl-panel { max-width:0; opacity:0; transform:scale(.9); padding:0; border-width:0; pointer-events:none; }
+    body.reg .owl-panel img { opacity:0; }
+    body.reg .card { flex-basis:780px; max-width:780px; }
+    /* a wider card means the choices sit side by side instead of stacking forever */
+    body.reg .opts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.reg .opts.two { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    body.reg #roleOpts, body.reg #layoutOpts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.reg .step h2 { font-size:26px; }
+    body.reg .wiz { --step-h:476px; }
+    body.reg .card { padding:32px; }
+    body.reg .opt { padding:12px 15px; }
+    /* the strapline already says this three lines up */
+    body.reg .legal { display:none; }
+  }
+  @media (max-width:920px){
+    .wrap{ flex-direction:column; }
+    .owl-panel{ display:none; }
+  }
+
+  /* card — always white, even in dark mode */
+  .card {
+    --bg:#ffffff; --surface:#fafafa; --text:#0a0a0a; --muted:#5f5f63; --faint:#9a9a9f;
+    --line:rgba(0,0,0,.12); --line-2:rgba(0,0,0,.24); --inv-bg:#0a0a0a; --inv-text:#ffffff;
+    --danger:#b42318; --ok:#0a7d3c;
+    /* the one colour on the page. A light blue you barely register until you
+       have chosen — the mark and the edge carry it, the fill only whispers it. */
+    --pick:#2f6fd0; --pick-soft:#f1f6fd; --pick-line:#b6d0f0;
+    flex:0 1 448px; width:100%; max-width:448px;
+    background:#ffffff; color:var(--text);
+    border:1px solid var(--line); border-radius:26px;
+    padding:clamp(26px,4.5vw,38px);
+    box-shadow:0 24px 60px -30px rgba(0,0,0,.35);
+    animation:up .8s var(--ease) .05s backwards;
+    transition-property:flex-basis, max-width;
+  }
+  .card h1 { font-family:var(--font-display); font-weight:700; font-size:clamp(28px,5.5vw,36px); letter-spacing:-.03em; line-height:1.05; }
+  .card .sub { color:var(--muted); margin-top:10px; font-size:15px; }
+
+  /* tabs */
+  .tabs { display:flex; gap:4px; background:var(--surface); border:1px solid var(--line); border-radius:100px; padding:5px; margin:28px 0 22px; }
+  .tab { flex:1; text-align:center; padding:10px; border:none; background:transparent; color:var(--muted); font-family:var(--font-body); font-weight:600; font-size:14px; border-radius:100px; cursor:pointer; transition:all .2s var(--ease); }
+  .tab.active { background:var(--inv-bg); color:var(--inv-text); }
+
+  /* fields */
+  form { display:none; }
+  form.show { display:block; animation:fade .3s var(--ease); }
+  @keyframes fade { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+  .field { margin-bottom:14px; }
+  .field label { display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:7px; }
+  .pw-wrap { position:relative; }
+  input { width:100%; background:var(--surface); border:1px solid var(--line-2); border-radius:12px; padding:14px 15px; font-family:var(--font-body); font-size:15px; color:var(--text); outline:none; transition:border-color .18s var(--ease), background .18s var(--ease); }
+  input::placeholder { color:var(--faint); }
+  input:focus { border-color:var(--text); }
+  .pw-toggle { position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); font-size:11px; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; padding:6px 9px; }
+  .pw-toggle:hover { color:var(--text); }
+
+  .gbtn { width:100%; display:inline-flex; align-items:center; justify-content:center; gap:11px; padding:13px; border:1px solid var(--line-2); border-radius:100px; background:var(--bg); color:var(--text); font-family:var(--font-body); font-weight:600; font-size:15px; cursor:pointer; transition:border-color .18s var(--ease), transform .18s var(--ease); }
+  .gbtn:hover { border-color:var(--text); transform:translateY(-1px); }
+  .gbtn:disabled { opacity:.55; cursor:default; transform:none; }
+  .orline { display:flex; align-items:center; gap:12px; margin:18px 0; color:var(--faint); font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  .orline::before, .orline::after { content:''; flex:1; height:1px; background:var(--line); }
+
+  .submit { width:100%; margin-top:8px; padding:15px; border:none; border-radius:100px; background:var(--inv-bg); color:var(--inv-text); font-family:var(--font-body); font-weight:600; font-size:15px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:opacity .2s var(--ease), transform .2s var(--ease); }
+  .submit:hover { opacity:.9; transform:translateY(-1px); }
+  .submit:disabled { opacity:.55; cursor:default; transform:none; }
+
+  /* ============ step-by-step sign-up ============
+     One question per screen. A long form makes people close the tab; eight
+     small questions with somewhere to go next does not. Every step animates in
+     from the direction you are travelling, so going back feels like going back. */
+  .wiz { display:none; }
+  .wiz.show { display:block; }
+  .wiz-top { display:flex; align-items:center; gap:12px; margin:22px 0 6px; }
+  .wiz-back { background:none; border:none; color:var(--muted); font-family:var(--font-body); font-size:13px; cursor:pointer; padding:6px 8px; border-radius:8px; opacity:0; pointer-events:none; transition:opacity .2s var(--ease), color .18s; }
+  .wiz-back.on { opacity:1; pointer-events:auto; }
+  .wiz-back:hover { color:var(--text); }
+  .wiz-count { margin-left:auto; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-variant-numeric:tabular-nums; }
+  .wiz-bar { height:3px; border-radius:3px; background:var(--line); overflow:hidden; margin-bottom:26px; }
+  .wiz-bar i { display:block; height:100%; width:0; border-radius:3px; background:var(--pick); transition:width .45s var(--ease); }
+
+  /* The card jumping taller and shorter on every question is the single most
+     unsettling thing a wizard can do. Each step reserves the same height, and
+     the buttons sit at the bottom of it, so the frame holds perfectly still
+     from question one to question eight. */
+  .step { display:none; }
+  .wiz { --step-h:400px; }
+  .step.on { display:flex; flex-direction:column; min-height:var(--step-h); }
+  .wiz-actions { margin-top:auto; padding-top:22px; }
+  .step.in-next { animation:stepNext .42s var(--ease) both; }
+  .step.in-prev { animation:stepPrev .42s var(--ease) both; }
+  @keyframes stepNext { from { opacity:0; transform:translateX(26px) } to { opacity:1; transform:none } }
+  @keyframes stepPrev { from { opacity:0; transform:translateX(-26px) } to { opacity:1; transform:none } }
+
+  .step h2 { font-family:var(--font-display); font-size:clamp(22px,4.6vw,27px); font-weight:700; letter-spacing:-.02em; line-height:1.22; margin:0 0 8px; }
+  .step .hint { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 20px; }
+  .step .hint b { color:var(--text); font-weight:600; }
+
+  /* the answers that are buttons rather than typing */
+  /* ---- the choice buttons ----
+     The mark sits in its own tile so every row has a spine to line up on, the
+     label carries the display face the rest of Flamona uses for headings, and
+     the description drops to the body face — the same two-voice pairing as the
+     cards on the dashboard. Choosing inverts the whole row and flips the tile
+     with it, which is a louder answer than a tick and costs no width. */
+  .opts { display:grid; gap:10px; }
+  /* the goal follow-up, shown under the goal chips once one is picked */
+  .gd-sep { height:1px; background:var(--line); margin:22px 0 18px; }
+  .gd-q { margin:0 0 12px; }
+  .gd-when { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px; }
+  .gd-when label { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0; }
+  .gd-when label span { text-transform:none; letter-spacing:0; opacity:.7; }
+  .gd-when input { flex:0 1 190px; }
+  @media (max-width:520px) { .gd-when input { flex:1 1 100%; } }
+  .opts.two { grid-template-columns:repeat(2,1fr); }
+  .opt {
+    display:flex; align-items:center; gap:13px; min-width:0; width:100%; text-align:left;
+    padding:13px 15px; border:1.5px solid var(--line); border-radius:15px;
+    background:var(--surface); color:var(--text);
+    font-family:var(--font-display); font-size:15px; font-weight:600; letter-spacing:-.01em; line-height:1.25;
+    cursor:pointer;
+    transition:border-color .22s var(--ease), transform .22s var(--ease), background .22s var(--ease), box-shadow .22s var(--ease), color .22s var(--ease);
+  }
+  .opt .oi {
+    flex:none; display:grid; place-items:center; width:34px; height:34px; border-radius:11px;
+    background:var(--bg); border:1px solid var(--line);
+    font-family:var(--font-display); font-size:14px; font-weight:600; letter-spacing:0; line-height:1;
+    transition:background .22s var(--ease), border-color .22s var(--ease), color .22s var(--ease), transform .32s var(--ease);
+  }
+  .opt .os { display:block; font-family:var(--font-body); font-size:12.5px; font-weight:400; letter-spacing:0; line-height:1.5; color:var(--muted); margin-top:2px; transition:color .22s var(--ease); }
+  .opt:hover { border-color:var(--pick-line); transform:translateY(-2px); box-shadow:0 12px 26px -20px rgba(47,111,208,.5); }
+  .opt:hover .oi { border-color:var(--pick-line); }
+  .opt:active { transform:translateY(0); }
+  .opt:focus-visible { outline:none; border-color:var(--pick); box-shadow:0 0 0 3px var(--pick-soft); }
+  .opt.on { border-color:var(--pick); background:var(--pick-soft); color:var(--text); transform:translateY(-2px); box-shadow:0 14px 30px -22px rgba(47,111,208,.7); }
+  .opt.on .os { color:var(--muted); }
+  .opt.on .oi { background:var(--pick); border-color:var(--pick); color:#fff; transform:rotate(-7deg) scale(1.06); box-shadow:0 6px 14px -8px rgba(47,111,208,.85); }
+  .opt.tall { align-items:flex-start; padding:15px 16px; }
+  .opt.tall .oi { margin-top:1px; }
+  .opt.tall .os { margin-top:4px; }
+  .opt-soon { opacity:.62; }
+  .opt-soon:hover { transform:none; box-shadow:none; }
+
+  /* they arrive one after another, so a screen of choices reads as a list being
+     laid down rather than a wall appearing. `backwards` fills only the delay —
+     with `both` the end frame would pin the transform and kill hover. */
+  @keyframes optIn { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:none; } }
+  .step.on .opt { animation:optIn .4s var(--ease) backwards; }
+  .step.on .opt:nth-child(1) { animation-delay:.05s; }
+  .step.on .opt:nth-child(2) { animation-delay:.10s; }
+  .step.on .opt:nth-child(3) { animation-delay:.15s; }
+  .step.on .opt:nth-child(4) { animation-delay:.20s; }
+  .step.on .opt:nth-child(5) { animation-delay:.25s; }
+  .step.on .opt:nth-child(6) { animation-delay:.30s; }
+  .step.on .opt:nth-child(7) { animation-delay:.35s; }
+  .two-up { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:460px) { .two-up { grid-template-columns:1fr; } }
+
+  /* birthday: three boxes, not a date picker nobody can use on mobile */
+  .dob { display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:9px; }
+  .dob input, .dob select { width:100%; background:var(--surface); border:1px solid var(--line-2); border-radius:12px; padding:14px 12px; font-family:var(--font-body); font-size:15px; color:var(--text); outline:none; text-align:center; -moz-appearance:textfield; }
+  .dob input::-webkit-outer-spin-button, .dob input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .dob input:focus, .dob select:focus { border-color:var(--text); }
+  .dob-age { margin-top:12px; font-size:13.5px; color:var(--muted); min-height:20px; }
+
+  textarea.ta { width:100%; min-height:120px; resize:vertical; background:var(--surface); border:1px solid var(--line-2); border-radius:12px; padding:14px 15px; font-family:var(--font-body); font-size:15px; line-height:1.6; color:var(--text); outline:none; }
+  textarea.ta:focus { border-color:var(--text); }
+  .ta-count { margin-top:7px; font-size:11.5px; color:var(--faint); text-align:right; font-variant-numeric:tabular-nums; }
+
+  /* A short question leaves a lot of white on a card this wide. Rather than
+     shrink the card and lose the steady frame, the room gets a line worth
+     reading — set in the italic serif the landing page uses for Flamona's own
+     voice, and tilted a degree so it reads as written there rather than typeset. */
+  .wq { display:none; }
+  @keyframes wqIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  @media (min-width:921px) {
+    body.reg .wq {
+      display:block; margin:auto 0; max-width:46ch;
+      padding-left:20px; border-left:2px solid var(--line);
+      font-family:'Newsreader',Georgia,serif; font-style:italic; font-weight:400;
+      font-size:19.5px; line-height:1.5; letter-spacing:.005em; color:var(--muted);
+      animation:wqIn .6s var(--ease) .2s backwards;
+    }
+  }
+
+  .wiz-actions { display:flex; gap:9px; }
+  .wiz-actions .submit { margin-top:0; }
+  .wiz-skip { flex:none; padding:15px 20px; border:1px solid var(--line-2); border-radius:100px; background:transparent; color:var(--muted); font-family:var(--font-body); font-weight:600; font-size:15px; cursor:pointer; transition:border-color .16s, color .16s; }
+  .wiz-skip:hover { border-color:var(--text); color:var(--text); }
+
+  .step-err { color:var(--danger); font-size:13px; margin-top:10px; min-height:18px; }
+
+  /* the last screen */
+  .done-wrap { text-align:center; padding:14px 0 4px; }
+  .done-ring { width:74px; height:74px; margin:0 auto 18px; border-radius:50%; border:2px solid var(--pick); color:var(--pick); display:grid; place-items:center; animation:pop .5s var(--ease) both; }
+  .done-ring svg { width:32px; height:32px; }
+  .done-ring path { stroke-dasharray:30; stroke-dashoffset:30; animation:draw .5s var(--ease) .22s forwards; }
+  @keyframes pop { from { opacity:0; transform:scale(.7) } to { opacity:1; transform:none } }
+  @keyframes draw { to { stroke-dashoffset:0 } }
+  .done-list { text-align:left; margin:20px 0 0; display:flex; flex-direction:column; gap:10px; }
+  .done-row { display:flex; align-items:baseline; gap:14px; font-size:14px; color:var(--muted); opacity:0; animation:up .5s var(--ease) both; }
+  .done-row span { flex:none; width:96px; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); }
+  .done-row b { color:var(--text); font-weight:600; line-height:1.45; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step.on .opt, .step.in-next, .step.in-prev, .done-ring, .done-row, .done-ring path { animation:none !important; opacity:1 !important; transform:none !important; stroke-dashoffset:0 !important; }
+    .wrap, .card, .owl-panel, .owl-panel img, .gbtn, .orline, #subtitle { transition:none !important; }
+    .wq { animation:none !important; transform:none !important; }
+    .wiz-bar i { transition:none; }
+  }
+  /* Past question one the visitor has clearly chosen "create account", so the
+     Google button, the divider and the subtitle are dead weight between them
+     and the next answer. They collapse rather than vanish, so the card gets
+     shorter in front of you instead of jumping. */
+  #subtitle, .card > .gbtn, .card > .orline { max-height:70px; overflow:hidden; transition:opacity .9s var(--ease), max-height .9s var(--ease), margin .9s var(--ease), padding .9s var(--ease), border-width .9s var(--ease); }
+  body.reg #subtitle, body.reg .card > .gbtn, body.reg .card > .orline {
+    opacity:0; max-height:0; margin-top:0; margin-bottom:0; padding-top:0; padding-bottom:0; border-width:0; pointer-events:none;
+  }
+  body.reg .tabs { margin:22px 0 0; }
+
+  /* fireworks for the moment the account exists — drawn on one canvas pinned
+     over the whole viewport, pointer-events off so nothing under it is blocked. */
+  #fx { position:fixed; inset:0; z-index:60; pointer-events:none; display:none; }
+  #fx.on { display:block; }
+
+  /* the account exists now — every other way in is just noise on the screen */
+  body.wiz-done .tabs, body.wiz-done .gbtn, body.wiz-done .orline,
+  body.wiz-done #footNote, body.wiz-done .legal, body.wiz-done .wiz-top, body.wiz-done .wiz-bar { display:none; }
+  body.wiz-done #subtitle { display:none; }
+
+  @media (max-width:420px) { .opts.two { grid-template-columns:1fr; } }
+
+  /* ---- login extras: the layout choice, and the way back in ---- */
+  .li-extra { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-top:16px; }
+  .linkish { background:none; border:none; padding:0; color:var(--muted); font-family:var(--font-body); font-size:13.5px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; transition:color .16s; }
+  .linkish:hover { color:var(--text); }
+  .li-nav { display:flex; align-items:center; gap:9px; }
+  .li-nav > span { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); }
+  .seg { display:flex; gap:3px; background:var(--surface); border:1px solid var(--line-2); border-radius:100px; padding:3px; }
+  .seg button { border:none; background:none; color:var(--muted); font-family:var(--font-body); font-size:12.5px; font-weight:600; padding:5px 12px; border-radius:100px; cursor:pointer; transition:background .16s, color .16s; }
+  .seg button:hover { color:var(--text); }
+  .seg button.on { background:var(--inv-bg); color:var(--inv-text); }
+  .hint2 { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 18px; }
+  .form-head { font-family:var(--font-display); font-size:20px; font-weight:700; letter-spacing:-.02em; margin:0 0 8px; }
+  @media (max-width:400px) { .li-extra { flex-direction:column; align-items:flex-start; } }
+
+  .msg { font-size:13.5px; line-height:1.5; border-radius:11px; padding:12px 14px; margin-bottom:18px; display:none; }
+  .msg.show { display:block; }
+  .msg.err { background:color-mix(in srgb, var(--danger) 12%, transparent); color:var(--danger); }
+  .msg.ok { background:color-mix(in srgb, var(--ok) 14%, transparent); color:var(--ok); }
+  .msg a { text-decoration:underline; cursor:pointer; }
+
+  .foot-note { text-align:center; color:var(--muted); font-size:14px; margin-top:22px; }
+  .foot-note a { font-weight:600; color:var(--text); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .legal { text-align:center; color:var(--faint); font-size:12px; margin-top:24px; line-height:1.6; }
+
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important} body{transition:none} }
+</style>
+</head>
+<body>
+  <div class="bgfx" aria-hidden="true"><div class="grid"></div><div class="orb1"></div><div class="orb2"></div></div>
+  <main>
+    <div class="wrap">
+    <div class="owl-panel" aria-hidden="true">
+      <img src="assets/owl-hi.jpg" alt="" onerror="this.closest('.owl-panel').style.display='none'">
+    </div>
+    <div class="card">
+      <h1 id="title">Welcome back</h1>
+      <p class="sub" id="subtitle">Log in and pick up where you left off.</p>
+
+      <div class="tabs" role="tablist" aria-label="Sign in or create account">
+        <button class="tab active" id="tabLogin" role="tab" aria-selected="true">Log in</button>
+        <button class="tab" id="tabRegister" role="tab" aria-selected="false">Create account</button>
+      </div>
+
+      <button type="button" class="gbtn" id="googleBtn">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.71a5.4 5.4 0 0 1 0-3.42V4.96H.96a9 9 0 0 0 0 8.08l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59A9 9 0 0 0 .96 4.96l3.01 2.33C4.67 5.17 6.66 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+      <div class="orline">or with email</div>
+
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+      <!-- LOGIN -->
+      <form id="loginForm" class="show" novalidate>
+        <div class="field"><label for="li_email">Email</label><input id="li_email" type="email" autocomplete="email" placeholder="you@email.com" required /></div>
+        <div class="field"><label for="li_pass">Password</label><div class="pw-wrap"><input id="li_pass" type="password" autocomplete="current-password" placeholder="••••••••" required /><button type="button" class="pw-toggle" data-pw="li_pass" aria-label="Show password">Show</button></div></div>
+        <button type="submit" class="submit">Log in <span aria-hidden="true">→</span></button>
+        <!-- The one thing a returning person actually wants here: a way back
+             in when the password is gone. Where the menu lives is no longer
+             asked at the door — it is a column down the left for everybody,
+             and Settings can move it. -->
+        <div class="li-extra">
+          <button type="button" class="linkish" id="forgotBtn">Forgot your password?</button>
+        </div>
+      </form>
+
+      <!-- the way back in -->
+      <form id="forgotForm" novalidate>
+        <h2 class="form-head">Set a new password</h2>
+        <p class="hint2">Type the email you signed up with. We send you one link; opening it lets you choose a new password. The link is good for an hour.</p>
+        <div class="field"><label for="fg_email">Email</label><input id="fg_email" type="email" autocomplete="email" placeholder="you@email.com" required /></div>
+        <button type="submit" class="submit">Send me the link <span aria-hidden="true">&rarr;</span></button>
+        <div class="li-extra"><button type="button" class="linkish" id="forgotBack">&larr; Back to log in</button></div>
+      </form>
+
+      <!-- arrived from that link -->
+      <form id="newPassForm" novalidate>
+        <h2 class="form-head">Choose a new password</h2>
+        <p class="hint2">Make it at least six characters, and something you will not have to reset again next month.</p>
+        <div class="field"><label for="np_pass">New password</label><div class="pw-wrap"><input id="np_pass" type="password" autocomplete="new-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required /><button type="button" class="pw-toggle" data-pw="np_pass" aria-label="Show password">Show</button></div></div>
+        <div class="field"><label for="np_pass2">Again, to be sure</label><input id="np_pass2" type="password" autocomplete="new-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required /></div>
+        <button type="submit" class="submit">Save it and go in <span aria-hidden="true">&rarr;</span></button>
+      </form>
+
+      <!-- REGISTER — a wizard, one question per screen -->
+      <div class="wiz" id="wiz">
+        <div class="wiz-top">
+          <button type="button" class="wiz-back" id="wizBack">← Back</button>
+          <span class="wiz-count" id="wizCount">1 / 10</span>
+        </div>
+        <div class="wiz-bar"><i id="wizBar"></i></div>
+
+        <!-- 1 · name -->
+        <section class="step on" data-step="name">
+          <h2>First — what should we call you?</h2>
+          <p class="hint">This is the name Flamona will greet you with every morning.</p>
+          <div class="two-up">
+            <div class="field"><input id="rg_name" type="text" autocomplete="given-name" placeholder="Your name" maxlength="40" /></div>
+            <div class="field"><input id="rg_surname" type="text" autocomplete="family-name" placeholder="Surname (optional)" maxlength="40" /></div>
+          </div>
+          <div class="step-err" id="e_name"></div>
+          <p class="wq">A name is the first thing you own. Everything after it, you build.</p>
+          <div class="wiz-actions"><button type="button" class="submit" data-next>Continue <span aria-hidden="true">→</span></button></div>
+          <div class="orline">or</div>
+          <button type="button" class="gbtn" id="googleBtnW"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.71a5.4 5.4 0 0 1 0-3.42V4.96H.96a9 9 0 0 0 0 8.08l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59A9 9 0 0 0 .96 4.96l3.01 2.33C4.67 5.17 6.66 3.58 9 3.58z"/></svg> Continue with Google</button>
+        </section>
+
+        <!-- 2 · role -->
+        <section class="step" data-step="role">
+          <h2>Your role</h2>
+          <p class="hint">Flamona works differently on each side of the desk. Pick the one that is you — you can change it later in your profile.</p>
+          <div class="opts two" id="roleOpts">
+            <button type="button" class="opt tall" data-v="student"><span class="oi">📖</span><span>I am learning<span class="os">Books, articles, listening and tests — the whole library is yours.</span></span></button>
+            <button type="button" class="opt tall opt-soon" data-v="teacher"><span class="oi">🧑‍🏫</span><span>I teach<span class="os">Coming soon — the teacher side is being rebuilt.</span></span></button>
+          </div>
+          <div class="step-err" id="e_role"></div>
+          <p class="wq">The one who teaches and the one who learns are both still learning.</p>
+          <div class="wiz-actions">
+            <button type="button" class="submit" data-next>Continue <span aria-hidden="true">&rarr;</span></button>
+            <button type="button" class="wiz-skip" data-skip>Skip</button>
+          </div>
+        </section>
+
+        <!-- 4 · birthday -->
+        <section class="step" data-step="dob">
+          <h2>When were you born?</h2>
+          <p class="hint">It sets the pace and the examples you get — a fifteen-year-old and a working adult do not need the same lessons.</p>
+          <div class="dob">
+            <input id="rg_dd" type="number" inputmode="numeric" placeholder="DD" min="1" max="31" aria-label="Day" />
+            <select id="rg_mm" aria-label="Month">
+              <option value="">Month</option>
+              <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+              <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+              <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+              <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+            </select>
+            <input id="rg_yy" type="number" inputmode="numeric" placeholder="YYYY" min="1900" max="2026" aria-label="Year" />
+          </div>
+          <div class="dob-age" id="dobAge"></div>
+          <div class="step-err" id="e_dob"></div>
+          <p class="wq">Nobody is ever too late. Some people are only early.</p>
+          <div class="wiz-actions">
+            <button type="button" class="submit" data-next>Continue <span aria-hidden="true">→</span></button>
+            <button type="button" class="wiz-skip" data-skip>Skip</button>
+          </div>
+        </section>
+
+        <!-- teacher · what they teach -->
+        <section class="step" data-step="focus" data-role="teacher">
+          <h2>What do you teach?</h2>
+          <p class="hint">So Flamona shows you the right shelves first, and suggests the right words when you make a book.</p>
+          <div class="opts" id="focusOpts">
+            <button type="button" class="opt" data-v="exams"><span class="oi">🎓</span><span>Exam preparation<span class="os">IELTS, TOEFL, SAT</span></span></button>
+            <button type="button" class="opt" data-v="school"><span class="oi">🏫</span><span>School or college<span class="os">A syllabus to keep to</span></span></button>
+            <button type="button" class="opt" data-v="general"><span class="oi">🗣️</span><span>General English<span class="os">Conversation and confidence</span></span></button>
+            <button type="button" class="opt" data-v="business"><span class="oi">💼</span><span>Business and work<span class="os">Professional English</span></span></button>
+            <button type="button" class="opt" data-v="young"><span class="oi">🧒</span><span>Young learners<span class="os">Children and beginners</span></span></button>
+            <button type="button" class="opt" data-v="other"><span class="oi">✨</span><span>Something else<span class="os">Tell us later</span></span></button>
+          </div>
+          <div class="step-err" id="e_focus"></div>
+          <div class="wiz-actions">
+            <button type="button" class="submit" data-next>Continue <span aria-hidden="true">&rarr;</span></button>
+            <button type="button" class="wiz-skip" data-skip>Skip</button>
+          </div>
+        </section>
+
+        <!-- teacher · levels -->
+        <section class="step" data-step="tlevel" data-role="teacher">
+          <h2>Which levels do you teach most?</h2>
+          <p class="hint">A rough answer is fine. It only decides what Flamona reaches for first.</p>
+          <div class="opts two" id="tlevelOpts">
+            <button type="button" class="opt" data-v="A1"><span class="oi">A1</span><span>Just starting<span class="os">A few words</span></span></button>
+            <button type="button" class="opt" data-v="A2"><span class="oi">A2</span><span>Basics<span class="os">Simple sentences</span></span></button>
+            <button type="button" class="opt" data-v="B1"><span class="oi">B1</span><span>Getting by<span class="os">Everyday talk</span></span></button>
+            <button type="button" class="opt" data-v="B2"><span class="oi">B2</span><span>Comfortable<span class="os">Most conversations</span></span></button>
+            <button type="button" class="opt" data-v="C1"><span class="oi">C1</span><span>Advanced<span class="os">Fluent, want precision</span></span></button>
+            <button type="button" class="opt" data-v="MIXED"><span class="oi">🌗</span><span>All sorts<span class="os">Mixed groups</span></span></button>
+          </div>
+          <div class="step-err" id="e_tlevel"></div>
+          <div class="wiz-actions">
+            <button type="button" class="submit" data-next>Continue <span aria-hidden="true">&rarr;</span></button>
+            <button type="button" class="wiz-skip" data-skip>Skip</button>
+          </div>
+        </section>
+
+        <!-- teacher · where -->
+        <section class="step" data-step="twhere" data-role="teacher">
+          <h2>Where do you teach?</h2>
+          <p class="hint">Nobody sees this but you. It helps us build the right tools next.</p>
+          <div class="opts two" id="twhereOpts">
+            <button type="button" class="opt" data-v="school"><span class="oi">🏫</span><span>A school or college<span class="os">Classes on a timetable</span></span></button>
+            <button type="button" class="opt" data-v="centre"><span class="oi">🏢</span><span>A language centre<span class="os">Groups and courses</span></span></button>
+            <button type="button" class="opt" data-v="private"><span class="oi">🏠</span><span>Privately<span class="os">One to one, or small groups</span></span></button>
+            <button type="button" class="opt" data-v="online"><span class="oi">💻</span><span>Online<span class="os">Wherever they are</span></span></button>
+          </div>
+          <div class="step-err" id="e_twhere"></div>
+          <div class="wiz-actions">
+            <button type="button" class="submit" data-next>Continue <span aria-hidden="true">&rarr;</span></button>
+            <button type="button" class="wiz-skip" data-skip>Skip</button>
+          </div>
+        </section>
+
+        <!-- 5 · goal -->
+        <section class="step" data-step="goal" data-role="student">
+          <h2>What are you really here for?</h2>
+          <p class="hint">Language is the door. Tell us what is on the other side of it.</p>
+          <div class="opts" id="goalOpts">
+            <button type="button" class="opt" data-v="ielts"><span class="oi">🎯</span><span>A band score<span class="os">IELTS, TOEFL or another exam</span></span></button>
+            <button type="button" class="opt" data-v="study_abroad"><span class="oi">🎓</span><span>Study abroad<span class="os">University, scholarship, visa</span></span></button>
+            <button type="button" class="opt" data-v="career"><span class="oi">💼</span><span>Work and career<span class="os">A better job, clients, promotion</span></span></button>
+            <button type="button" class="opt" data-v="school"><span class="oi">📚</span><span>School and lessons<span class="os">Keeping up, getting ahead</span></span></button>
+            <button type="button" class="opt" data-v="travel"><span class="oi">✈️</span><span>Travel and people<span class="os">Talking to anyone, anywhere</span></span></button>
+            <button type="button" class="opt" data-v="self_growth"><span class="oi">🔥</span><span>To become someone else<span class="os">Discipline, knowledge, self-respect</span></span></button>
+            <button type="button" class="opt" data-v="other"><span class="oi">✨</span><span>Something of my own<span class="os">Tell us in your words</span></span></button>
+          </div>
+          <div class="field" id="goalOtherWrap" style="display:none;margin-top:12px"><input id="rg_goal_other" type="text" maxlength="120" placeholder="In one line — what is it?" /></div>
+
+          <!-- the follow-up: which band, which degree, which trip. Built from the goal
+               just picked (see goals.js), so the answer stored is the real target and
+               not just the category it belongs to. -->
+          <div id="goalDetailWrap" style="display:none">
+            <div class="gd-sep"></div>
+            <p class="hint gd-q" id="goalDetailQ"></p>
+            <div class="opts two" id="goalDetailOpts"></div>
+            <div class="gd-when">
+              <label for="rg_deadline">By when? <span>optional</span></label>
+              <input id="rg_deadline" type="date" />
+            </div>
+          </div>
+          <div class="step-err" id="e_goal"></div>
+          <div class="wiz-actions">
+            <button type="button" class="submit" data-next>Continue <span aria-hidden="true">→</span></button>
+            <button type="button" class="wiz-skip" data-skip>Skip</button>
+          </div>
+        </section>
+
+        <!-- 6 · level -->
+        <section class="step" data-step="level" data-role="student">
+          <h2>Where are you standing today?</h2>
+          <p class="hint">Be honest — nobody sees this, and it decides which book opens first.</p>
+          <div class="opts two" id="lvlOpts">
+            <button type="button" class="opt" data-v="A1"><span class="oi">A1</span><span>Just starting<span class="os">A few words</span></span></button>
+            <button type="button" class="opt" data-v="A2"><span class="oi">A2</span><span>Basics<span class="os">Simple sentences</span></span></button>
+            <button type="button" class="opt" data-v="B1"><span class="oi">B1</span><span>Getting by<span class="os">Everyday talk</span></span></button>
+            <button type="button" class="opt" data-v="B2"><span class="oi">B2</span><span>Comfortable<span class="os">Most conversations</span></span></button>
+            <button type="button" class="opt" data-v="C1"><span class="oi">C1</span><span>Advanced<span class="os">Fluent, want precision</span></span></button>
+            <button type="button" class="opt" data-v="C2"><span class="oi">C2</span><span>Near-native<span class="os">Polishing the edges</span></span></button>
+          </div>
+          <div class="step-err" id="e_level"></div>
+          <p class="wq">Where you start decides nothing. How often you come back decides everything.</p>
+          <div class="wiz-actions">
+            <button type="button" class="submit" data-next>Continue <span aria-hidden="true">→</span></button>
+            <button type="button" class="wiz-skip" data-skip>Not sure yet</button>
+          </div>
+        </section>
+
+        <!-- 7 · daily commitment -->
+        <section class="step" data-step="mins" data-role="student">
+          <h2>How many minutes a day?</h2>
+          <p class="hint">Pick the number you will still do on a bad day. <b>A few unbroken days</b> beat one long one.</p>
+          <div class="opts two" id="minOpts">
+            <button type="button" class="opt" data-v="10"><span class="oi">10</span><span>Ten minutes<span class="os">A word list before bed</span></span></button>
+            <button type="button" class="opt" data-v="20"><span class="oi">20</span><span>Twenty minutes<span class="os">A unit and a test</span></span></button>
+            <button type="button" class="opt" data-v="30"><span class="oi">30</span><span>Half an hour<span class="os">Words, reading, writing</span></span></button>
+            <button type="button" class="opt" data-v="60"><span class="oi">60</span><span>A full hour<span class="os">I am serious about this</span></span></button>
+          </div>
+          <div class="step-err" id="e_mins"></div>
+          <p class="wq">Ten minutes every day will pass three hours once a month.</p>
+          <div class="wiz-actions">
+            <button type="button" class="submit" data-next>Continue <span aria-hidden="true">→</span></button>
+            <button type="button" class="wiz-skip" data-skip>Skip</button>
+          </div>
+        </section>
+
+        <!-- 8 · about -->
+        <section class="step" data-step="about">
+          <h2>Tell Flamona a little about you.</h2>
+          <p class="hint">Who you are, what you do, what you are fighting for. Flamona reads this and remembers it — the more real it is, the better it teaches you.</p>
+          <textarea class="ta" id="rg_about" maxlength="600" placeholder="I am a second-year student in Samarkand. I want to move abroad for my master's, and English is the last thing standing between me and that."></textarea>
+          <div class="ta-count"><span id="aboutCount">0</span> / 600</div>
+          <p class="wq">Flamona can only teach the person it knows.</p>
+          <div class="wiz-actions">
+            <button type="button" class="submit" data-next>Continue <span aria-hidden="true">→</span></button>
+            <button type="button" class="wiz-skip" data-skip>Skip</button>
+          </div>
+        </section>
+
+        <!-- 9 · the class code -->
+        <section class="step" data-step="teacher" data-role="student">
+          <h2>Has a teacher given you a code?</h2>
+          <p class="hint">Six characters from your teacher. It puts you on their roll, so the work they set and the material they share arrive here. <b>No code? Skip it</b> — you can join any time from My class.</p>
+          <div class="field"><input id="rg_teacher" type="text" maxlength="12" autocapitalize="characters" spellcheck="false" placeholder="e.g. N4MJVU" /></div>
+          <div class="step-err" id="e_teacher"></div>
+          <p class="wq">A good teacher shortens the road. Nobody walks it for you.</p>
+          <div class="wiz-actions">
+            <button type="button" class="submit" data-next>Continue <span aria-hidden="true">→</span></button>
+            <button type="button" class="wiz-skip" data-skip>I don't have one</button>
+          </div>
+        </section>
+
+        <!-- 10 · the account itself -->
+        <section class="step" data-step="account">
+          <h2>Last step — your account.</h2>
+          <p class="hint">Everything you just told us is saved the moment this is created.</p>
+          <div class="field"><label for="rg_email">Email</label><input id="rg_email" type="email" autocomplete="email" placeholder="you@email.com" /></div>
+          <div class="field"><label for="rg_pass">Password</label><div class="pw-wrap"><input id="rg_pass" type="password" autocomplete="new-password" placeholder="At least 6 characters" /><button type="button" class="pw-toggle" data-pw="rg_pass" aria-label="Show password">Show</button></div></div>
+          <label style="display:flex;align-items:flex-start;gap:10px;margin:2px 0 4px;font-size:13px;line-height:1.5;cursor:pointer;color:var(--muted)"><input type="checkbox" id="rg_agree" style="margin-top:3px;flex:none;width:16px;height:16px" /> <span>I have read and accept the <a href="terms.html" target="_blank" rel="noopener" style="color:var(--text);text-decoration:underline">Public Offer &amp; Terms of Use</a>.</span></label>
+          <div class="step-err" id="e_account"></div>
+          <p class="wq">Everything from here on is yours to keep.</p>
+          <div class="wiz-actions"><button type="button" class="submit" id="wizCreate">Create my account <span aria-hidden="true">→</span></button></div>
+        </section>
+
+        <!-- 11 · done -->
+        <section class="step" data-step="done">
+          <div class="done-wrap">
+            <div class="done-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+            <h2 id="doneTitle">You're in.</h2>
+            <p class="hint" id="doneHint">Flamona has what it needs. The rest is a few unbroken days.</p>
+          </div>
+          <div class="done-list" id="doneList"></div>
+          <div class="wiz-actions"><a class="submit" id="doneGo" href="dashboard.html" style="text-decoration:none">Open Flamona <span aria-hidden="true">→</span></a></div>
+        </section>
+      </div>
+
+
+      <p class="foot-note" id="footNote"></p>
+      <p class="legal">Free to start · no card needed · upgrade anytime.</p>
+    </div>
+    </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vw-config.js"></script>
+<script src="vw.js?v=dash4"></script>
+<script src="goals.js?v=2"></script>
+<script>
+  /* ---------- show / hide password ---------- */
+  document.querySelectorAll('.pw-toggle').forEach(b => b.addEventListener('click', () => {
+    const inp = document.getElementById(b.dataset.pw); const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show';
+  }));
+
+  const $ = id => document.getElementById(id);
+  const msg = $('msg');
+  function showMsg(text, kind) { if (!text || typeof text !== 'string' || text === '{}' || text === '[object Object]') text = 'Something went wrong. Please wait a minute and try again.'; msg.className = 'msg show ' + (kind || 'err'); msg.textContent = text; }
+  function clearMsg() { msg.className = 'msg'; msg.innerHTML = ''; }
+
+  /* ---------- tab / mode switching ---------- */
+  /* invite link: auth.html?ref=<username> — saved now, claimed after the account signs in */
+  try { const _ref = new URLSearchParams(location.search).get('ref'); if (_ref) localStorage.setItem('vw_ref', _ref.trim()); } catch (e) {}
+  let mode = new URLSearchParams(location.search).get('mode') === 'register' ? 'register' : 'login';
+  function setMode(m) {
+    mode = m; const reg = m === 'register';
+    $('tabLogin').classList.toggle('active', !reg); $('tabLogin').setAttribute('aria-selected', String(!reg));
+    $('tabRegister').classList.toggle('active', reg); $('tabRegister').setAttribute('aria-selected', String(reg));
+    $('loginForm').classList.toggle('show', !reg); $('wiz').classList.toggle('show', reg);
+    $('forgotForm').classList.remove('show'); $('newPassForm').classList.remove('show');
+    // the owl fades out and the card grows into its place — see body.reg in the CSS
+    document.body.classList.toggle('reg', reg);
+    if (!reg) document.body.classList.remove('wiz-done');
+    $('title').textContent = reg ? 'Create your account' : 'Welcome back';
+    $('subtitle').textContent = reg ? 'Free to start — no card. Language is only the door; what you build inside is yours.' : 'Log in and pick up where you left off.';
+    $('footNote').innerHTML = reg ? 'Already have an account? <a id="toLogin">Log in</a>' : 'New to Flamona? <a id="toRegister">Create an account</a>';
+    const sw = $(reg ? 'toLogin' : 'toRegister'); if (sw) sw.addEventListener('click', () => setMode(reg ? 'login' : 'register'));
+    clearMsg();
+  }
+  $('tabLogin').addEventListener('click', () => setMode('login'));
+  $('tabRegister').addEventListener('click', () => setMode('register'));
+
+  function busy(form, on) { const b = form.querySelector('.submit'); if (b) { b.disabled = on; b.style.opacity = on ? '.55' : ''; } }
+
+  /* ---------- wire forms to the backend ---------- */
+  VW.boot(function () {
+    /* A password-recovery link also arrives with a token in the hash, so it has
+       to be recognised BEFORE the OAuth branch below — otherwise the person is
+       swept straight into the app with the old password still in place. */
+    var _h = new URLSearchParams(location.hash.slice(1));
+    var _q = new URLSearchParams(location.search);
+    if (_h.get('type') === 'recovery' || _q.get('type') === 'recovery') {
+      setMode('login');
+      $('loginForm').classList.remove('show');
+      $('newPassForm').classList.add('show');
+      $('title').textContent = 'One more step';
+      $('subtitle').textContent = 'Choose a password and you are back in.';
+      $('newPassForm').addEventListener('submit', async function (e) {
+        e.preventDefault(); clearMsg();
+        var a = $('np_pass').value, b = $('np_pass2').value;
+        if ((a || '').length < 6) return showMsg('Six characters at least, please.');
+        if (a !== b) return showMsg('Those two do not match.');
+        busy(this, true);
+        try {
+          const r = await VW.sb.auth.updateUser({ password: a });
+          busy(this, false);
+          if (r.error) return showMsg(r.error.message || 'That link has expired — ask for a new one.');
+          showMsg('Done. Taking you in\u2026', 'ok');
+          setTimeout(function () { location.replace((VW.homeHref && VW.homeHref()) || 'dashboard.html'); }, 700);
+        } catch (x) { busy(this, false); showMsg('Something went wrong. Ask for a fresh link.'); }
+      });
+      return;
+    }
+
+    // returning from Google OAuth — the session is in the URL; wait for it, then enter the app
+    const oauthReturn = location.search.indexOf('code=') >= 0 || location.hash.indexOf('access_token=') >= 0;
+    if (oauthReturn) {
+      showMsg('Signing you in…', 'ok');
+      let done = false;
+      const go = () => { if (done) return; done = true; try { localStorage.setItem('vw_intro', '1'); } catch (e) {} location.replace((VW.homeHref && VW.homeHref()) || 'dashboard.html'); };
+      try { if (VW.sb && VW.sb.auth) VW.sb.auth.onAuthStateChange((_e, session) => { if (session) go(); }); } catch (e) {}
+      (VW.ready || Promise.resolve()).then(() => { if (VW.auth && VW.auth.current()) go(); });
+      setTimeout(() => { if (!done) location.replace('auth.html'); }, 8000);
+      return;
+    }
+    if (VW.redirectIfAuthed('dashboard.html')) return;
+    setMode(mode);
+
+    // show a notice if arriving from an email-confirmation link
+    const hp = new URLSearchParams(location.hash.slice(1));
+    if (hp.get('error_description')) showMsg(decodeURIComponent(hp.get('error_description').replace(/\+/g, ' ')), 'err');
+
+    // Google sign-in (works for both Log in and Create account)
+    ['googleBtn', 'googleBtnW'].forEach(function (id) {
+      const gbtn = $(id);
+      if (!gbtn) return;
+      gbtn.addEventListener('click', async function () {
+        clearMsg(); gbtn.disabled = true;
+        try {
+          const { error } = await VW.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/auth.html' } });
+          if (error) { gbtn.disabled = false; showMsg(error.message || 'Google sign-in is not available right now.'); }
+        } catch (e) { gbtn.disabled = false; showMsg('Google sign-in is not available right now.'); }
+      });
+    });
+
+    /* ---- forgot password ---- */
+    $('forgotBtn').addEventListener('click', function () {
+      clearMsg();
+      $('loginForm').classList.remove('show');
+      $('forgotForm').classList.add('show');
+      $('fg_email').value = $('li_email').value;
+      $('title').textContent = 'No harm done';
+      $('subtitle').textContent = 'Everybody forgets one. Here is the way back.';
+    });
+    $('forgotBack').addEventListener('click', function () { clearMsg(); setMode('login'); });
+    $('forgotForm').addEventListener('submit', async function (e) {
+      e.preventDefault(); clearMsg();
+      var email = $('fg_email').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showMsg('That email does not look right.');
+      busy(this, true);
+      try {
+        const r = await VW.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/auth.html?type=recovery' });
+        busy(this, false);
+        if (r.error) return showMsg(r.error.message || 'Could not send it. Try again in a minute.');
+      } catch (x) { busy(this, false); return showMsg('Could not send it. Try again in a minute.'); }
+      // the same words whether the address exists or not: knowing which
+      // emails have accounts is not something a stranger should be able to test
+      showMsg('If that address has an account, the link is on its way. Check the spam folder too.', 'ok');
+    });
+
+    $('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault(); busy(this, true); clearMsg();
+      const email = $('li_email').value.trim(), pass = $('li_pass').value;
+      // admin shortcut → admin panel
+      if (email.toLowerCase() === 'admin@gmail.com') {
+        try {
+          const { data } = await VW.sb.rpc('admin_ok', { p_email: email, p_pass: pass });
+          if (data === true) { try { sessionStorage.setItem('vw_admin', JSON.stringify({ email: email, pass: pass })); } catch (x) {} location.replace('admin.html'); return; }
+        } catch (x) {}
+        busy(this, false); return showMsg('Email or password is incorrect.');
+      }
+      const r = await VW.auth.login({ email: email, password: pass });
+      busy(this, false);
+      if (!r.ok) return showMsg(r.error);
+      location.replace((VW.homeHref && VW.homeHref()) || 'dashboard.html');
+    });
+
+    /* ================= registration wizard =================
+       One question per screen. Everything except the email and the password is
+       optional — a step the user skips simply stores nothing, and the RPC
+       coalesces nulls so a later answer can still fill it in.                */
+    (function wizard() {
+      const wiz = $('wiz');
+      const all = Array.prototype.slice.call(wiz.querySelectorAll('.step'));
+      const W = {};                         // the answers, gathered as we go
+      let at = 0, creating = false;
+
+      /* A teacher and a learner are not asked the same things: "what level are
+         you" makes no sense to somebody who teaches, and "which levels do you
+         teach" makes none to somebody learning. Each step declares who it is
+         for with data-role, and the flow is rebuilt the moment the role is
+         picked — which is why the role question comes second, before anything
+         that branches. */
+      let steps = [], names = [], LAST = 0, TOTAL = 0;
+      function buildFlow() {
+        const role = W.role || 'student';
+        steps = all.filter(function (s) {
+          const only = s.dataset.role;
+          return !only || only === role;
+        });
+        names = steps.map(function (s) { return s.dataset.step; });
+        LAST = names.indexOf('done');       // the confirmation screen sits outside the count
+        TOTAL = LAST;
+      }
+      buildFlow();
+
+      const pad = n => String(n).padStart(2, '0');
+      function age(y, m, d) {
+        const t = new Date();
+        let a = t.getFullYear() - y;
+        const bd = new Date(t.getFullYear(), m - 1, d);
+        if (t < bd) a--;
+        return a;
+      }
+      function err(id, text) { const e = $(id); if (e) e.textContent = text || ''; return false; }
+      function clearErrs() { wiz.querySelectorAll('.step-err').forEach(e => { e.textContent = ''; }); }
+
+      /* ---------- painting a step ---------- */
+      function paint(dir) {
+        all.forEach(s => { s.classList.remove('on', 'in-next', 'in-prev'); });
+        steps[at].classList.add('on');
+        const cur = steps[at];
+        if (dir) { void cur.offsetWidth; cur.classList.add(dir > 0 ? 'in-next' : 'in-prev'); }
+        const finished = at >= LAST;
+        $('wizBar').style.width = (finished ? 100 : (at / TOTAL) * 100) + '%';
+        $('wizCount').textContent = finished ? 'Done' : (at + 1) + ' / ' + TOTAL;
+        $('wizBack').classList.toggle('on', at > 0 && !finished);
+        document.body.classList.toggle('wiz-done', finished);
+        if (finished) $('title').textContent = 'Welcome to Flamona';
+        // put the cursor where the answer goes — but not on a touch keyboard,
+        // where the popping keyboard would swallow the step animation
+        let touch = false; try { touch = matchMedia('(hover:none)').matches; } catch (e) {}
+        if (!touch) {
+          const f = cur.querySelector('input:not([type=checkbox]), textarea');
+          if (f) setTimeout(() => { try { f.focus(); } catch (e) {} }, 140);
+        }
+        if (window.scrollY > 40) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } }
+      }
+      function go(dir) {
+        const next = at + dir;
+        if (next < 0 || next > LAST) return;
+        at = next; clearMsg(); paint(dir);
+      }
+
+      /* ---------- validation, one step at a time ---------- */
+      function validate(step) {
+        clearErrs();
+        if (step === 'name') {
+          const v = $('rg_name').value.trim().replace(/\s+/g, ' ');
+          if (v.length < 2) return err('e_name', 'Please write a name we can call you by.');
+          $('rg_name').value = v; W.name = v;
+          const sn = $('rg_surname').value.trim().replace(/\s+/g, ' ');
+          $('rg_surname').value = sn;              // the surname is optional on purpose
+          if (sn) W.surname = sn; else delete W.surname;
+          return true;
+        }
+        if (step === 'dob') {
+          const d = +$('rg_dd').value, m = +$('rg_mm').value, y = +$('rg_yy').value;
+          if (!d && !m && !y) return err('e_dob', 'Fill all three — or skip this step.');
+          if (!d || !m || !y) return err('e_dob', 'Day, month and year — all three, please.');
+          const dt = new Date(Date.UTC(y, m - 1, d));
+          if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return err('e_dob', 'That date does not exist.');
+          const a = age(y, m, d);
+          if (a < 5 || a > 100) return err('e_dob', 'Please check the year.');
+          W.birth_date = y + '-' + pad(m) + '-' + pad(d); return true;
+        }
+        if (step === 'role') { if (!W.role) return err('e_role', 'Which side of the desk are you on?'); return true; }
+        if (step === 'focus')  { if (!W.teach_focus)  return err('e_focus',  'Whichever is closest — or skip it.'); return true; }
+        if (step === 'tlevel') { if (!W.teach_levels) return err('e_tlevel', 'Pick the one you see most.'); return true; }
+        if (step === 'twhere') { if (!W.teach_where)  return err('e_twhere', 'Where do most of your lessons happen?'); return true; }
+        if (step === 'goal') {
+          if (!W.goal) return err('e_goal', 'Pick whichever is closest — or skip it.');
+          if (W.goal === 'other') {
+            const t = $('rg_goal_other').value.trim();
+            if (t.length < 3) return err('e_goal', 'One line is enough — what is it?');
+            W.goal_other = t;
+          } else { delete W.goal_other; }
+          return true;
+        }
+        if (step === 'level') { if (!W.level_start) return err('e_level', 'Choose a level, or tap "Not sure yet".'); return true; }
+        if (step === 'mins')  { if (!W.daily_minutes) return err('e_mins', 'Pick the number you will still do on a bad day.'); return true; }
+        if (step === 'about') { const v = $('rg_about').value.trim(); if (v) W.about = v; else delete W.about; return true; }
+        if (step === 'teacher') {
+          const t = $('rg_teacher').value.trim().toUpperCase();
+          if (!t) return err('e_teacher', 'Nothing to enter? Tap "I don\'t have one".');
+          if (!/^[A-Z0-9][A-Z0-9 _-]{2,39}$/.test(t)) return err('e_teacher', 'That does not look like a teacher ID. Ask them for it, or skip.');
+          $('rg_teacher').value = t; W.teacher_code = t; return true;
+        }
+        return true;
+      }
+
+      /* ---------- skipping wipes the step clean so half an answer is never saved ---------- */
+      function deselect(wrapId) { const w = $(wrapId); if (w) w.querySelectorAll('.opt').forEach(o => o.classList.remove('on')); }
+      function skip(step) {
+        clearErrs();
+        if (step === 'dob') { $('rg_dd').value = ''; $('rg_mm').value = ''; $('rg_yy').value = ''; $('dobAge').textContent = ''; delete W.birth_date; }
+        if (step === 'role') { deselect('roleOpts'); delete W.role; }
+        if (step === 'focus')  { deselect('focusOpts');  delete W.teach_focus; }
+        if (step === 'tlevel') { deselect('tlevelOpts'); delete W.teach_levels; }
+        if (step === 'twhere') { deselect('twhereOpts'); delete W.teach_where; }
+        if (step === 'goal') { deselect('goalOpts'); $('goalOtherWrap').style.display = 'none'; $('rg_goal_other').value = '';
+          $('goalDetailWrap').style.display = 'none'; $('goalDetailOpts').innerHTML = ''; $('rg_deadline').value = '';
+          delete W.goal; delete W.goal_other; delete W.goal_detail; delete W.goal_deadline; }
+        if (step === 'level') { deselect('lvlOpts'); delete W.level_start; }
+        if (step === 'mins') { deselect('minOpts'); delete W.daily_minutes; }
+        if (step === 'about') { $('rg_about').value = ''; $('aboutCount').textContent = '0'; delete W.about; }
+        if (step === 'teacher') { $('rg_teacher').value = ''; delete W.teacher_code; }
+      }
+
+      /* ---------- the chip pickers ---------- */
+      function chips(wrapId, key, cast, after) {
+        const wrap = $(wrapId); if (!wrap) return;
+        wrap.addEventListener('click', function (e) {
+          const b = e.target.closest('.opt'); if (!b || !wrap.contains(b)) return;
+          wrap.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === b));
+          W[key] = cast ? cast(b.dataset.v) : b.dataset.v;
+          clearErrs();
+          if (after) after(b.dataset.v);
+        });
+      }
+      // choosing moves you on by itself — Back is always there if you change your mind
+      const advance = () => setTimeout(() => { if (validate(names[at])) go(1); }, 260);
+      /* The goal has a second half. Picking a category used to jump straight to the
+         next question; now it opens the follow-up that belongs to that category —
+         which band, which degree, which trip — and answering THAT moves you on.
+         Continue and Skip still work at any point, so nobody is trapped here. */
+      function paintGoalDetail(goal) {
+        const wrap = $('goalDetailWrap'), box = $('goalDetailOpts');
+        const g = (window.VW && VW.GOALS) ? VW.GOALS[goal] : null;
+        delete W.goal_detail;
+        if (!goal) { wrap.style.display = 'none'; box.innerHTML = ''; return; }
+        if (!g || !g.detail) {
+          // "something of my own" has no chips — they typed the answer themselves,
+          // but a date is still worth asking for
+          box.innerHTML = '';
+          $('goalDetailQ').textContent = '';
+          wrap.style.display = '';
+          return;
+        }
+        $('goalDetailQ').textContent = g.detail.q;
+        box.innerHTML = g.detail.opts.map(function (o) {
+          return '<button type="button" class="opt" data-v="' + o.v + '"><span>' + VW.esc(o.label) +
+                 (o.note ? '<span class="os">' + VW.esc(o.note) + '</span>' : '') + '</span></button>';
+        }).join('');
+        wrap.style.display = '';
+      }
+
+      chips('goalOpts', 'goal', null, function (v) {
+        const other = v === 'other';
+        $('goalOtherWrap').style.display = other ? '' : 'none';
+        paintGoalDetail(v);
+        if (other) setTimeout(() => { try { $('rg_goal_other').focus(); } catch (e) {} }, 60);
+      });
+
+      // the follow-up chips are rebuilt on every goal change, so listen on the wrapper
+      $('goalDetailOpts').addEventListener('click', function (e) {
+        const b = e.target.closest('.opt'); if (!b || !this.contains(b)) return;
+        this.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === b));
+        W.goal_detail = b.dataset.v;
+        clearErrs();
+        advance();
+      });
+
+      // a target date is optional, but it must be a real date in the future
+      $('rg_deadline').addEventListener('change', function () {
+        const v = this.value;
+        if (!v) { delete W.goal_deadline; return; }
+        const d = new Date(v + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0);
+        const max = new Date(t); max.setFullYear(max.getFullYear() + 10);
+        if (isNaN(d.getTime()) || d <= t || d > max) { this.value = ''; delete W.goal_deadline; return; }
+        W.goal_deadline = v;
+      });
+      (function () {
+        const inp = $('rg_deadline'), t = new Date(); t.setHours(0, 0, 0, 0);
+        const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const max = new Date(t); max.setFullYear(max.getFullYear() + 10);
+        inp.min = iso(new Date(t.getTime() + 864e5));
+        inp.max = iso(max);
+      })();
+      chips('roleOpts', 'role', null, function (v) {
+        // The teacher side is closed for now: undo the pick and say so.
+        if (v === 'teacher') {
+          delete W.role;
+          deselect('roleOpts');
+          err('e_role', "Sorry, the teacher section isn't available yet.");
+          return;
+        }
+        // rebuild before moving on, so "next" lands on the right question
+        buildFlow();
+        advance();
+      });
+      chips('lvlOpts', 'level_start', null, advance);
+      chips('focusOpts',  'teach_focus',  null, advance);
+      chips('tlevelOpts', 'teach_levels', null, advance);
+      chips('twhereOpts', 'teach_where',  null, advance);
+      chips('minOpts', 'daily_minutes', Number, advance);
+
+      /* ---------- live age readout ---------- */
+      function showAge() {
+        const d = +$('rg_dd').value, m = +$('rg_mm').value, y = +$('rg_yy').value, el = $('dobAge');
+        if (!d || !m || !y || String($('rg_yy').value).length < 4) { el.textContent = ''; return; }
+        const a = age(y, m, d);
+        el.textContent = (a >= 5 && a <= 100) ? ('You are ' + a + ' — everything Flamona shows you will be pitched there.') : '';
+      }
+      ['rg_dd', 'rg_yy'].forEach(id => $(id).addEventListener('input', showAge));
+      $('rg_mm').addEventListener('change', showAge);
+
+      /* ---------- the story box counter ---------- */
+      $('rg_about').addEventListener('input', function () { $('aboutCount').textContent = this.value.length; });
+
+      /* ---------- buttons + Enter ---------- */
+      wiz.addEventListener('click', function (e) {
+        if (e.target.closest('[data-next]')) { if (validate(names[at])) go(1); return; }
+        if (e.target.closest('[data-skip]')) { skip(names[at]); go(1); return; }
+      });
+      $('wizBack').addEventListener('click', () => go(-1));
+      wiz.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        const t = e.target;
+        if (t && t.tagName === 'TEXTAREA') return;            // Enter is a newline in the story box
+        if (t && t.closest && t.closest('.opt')) return;       // the chip's own click handles it
+        e.preventDefault();
+        const b = steps[at].querySelector('#wizCreate, [data-next]');
+        if (b) b.click();
+      });
+
+      /* ---------- creating the account ---------- */
+      function onbPayload() {
+        const p = {};
+        if (W.surname) p.surname = W.surname;
+        if (W.role) p.role = W.role;
+        if (W.teach_focus)  p.teach_focus  = W.teach_focus;
+        if (W.teach_levels) p.teach_levels = W.teach_levels;
+        if (W.teach_where)  p.teach_where  = W.teach_where;
+        if (W.birth_date) p.birth_date = W.birth_date;
+        if (W.about) p.about = W.about;
+        if (W.goal) p.goal = W.goal;
+        if (W.goal_other) p.goal_other = W.goal_other;
+        if (W.goal_detail) p.goal_detail = W.goal_detail;
+        if (W.goal_deadline) p.goal_deadline = W.goal_deadline;
+        if (W.level_start) p.level_start = W.level_start;
+        if (W.daily_minutes) p.daily_minutes = W.daily_minutes;
+        if (W.teacher_code) p.teacher_code = W.teacher_code;
+        // appearance, but it belongs to the account: the same person on a new
+        // phone should find the menu where they put it
+        return p;
+      }
+
+      $('wizCreate').addEventListener('click', async function () {
+        if (creating) return;
+        clearErrs(); clearMsg();
+        const email = $('rg_email').value.trim(), pass = $('rg_pass').value;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err('e_account', 'That email does not look right.');
+        if ((pass || '').length < 6) return err('e_account', 'Your password needs at least 6 characters.');
+        if (!$('rg_agree').checked) return err('e_account', 'Please accept the Public Offer & Terms of Use to create an account.');
+
+        const step = steps[at];
+        creating = true; busy(step, true);
+        const r = await VW.auth.register({ name: W.name || $('rg_name').value.trim(), email: email, password: pass });
+        creating = false; busy(step, false);
+        if (!r.ok) return err('e_account', r.error);
+
+        // where the menu lives is a display preference, not an answer about the
+        // person — it is written straight to the browser so the very first page
+        // after sign-up already looks the way they asked for.
+
+        // a class code only works once there is a session, and on the
+        // email-confirmation path there is not one yet — so it is left here and
+        // vw.js redeems it on the first load that has one
+        if (W.teacher_code) { try { localStorage.setItem('vw_join', W.teacher_code); } catch (e) {} }
+
+        // the cold-open on dashboard.html watches for this. Only sign-up writes
+        // it, so somebody merely logging in never gets the first-run sequence.
+        try { localStorage.setItem('vw_intro', 'new'); } catch (e) {}
+        // and mark the "what changed while you were away" card as already seen:
+        // this account was never away for any of it.
+        try { localStorage.setItem('vw_news_news_2026_08', '1'); } catch (e) {}
+        try { VW.sb.rpc('notice_ack', { p_key: 'news_2026_08' }).catch(function () {}); } catch (e) {}
+
+        const payload = onbPayload();
+        if (Object.keys(payload).length) {
+          // keep a copy: if the account still needs an email confirmation there
+          // is no session yet, and vw.js flushes this the first time they sign in
+          try { localStorage.setItem('vw_onb', JSON.stringify(payload)); } catch (e) {}
+          if (!r.needsConfirm) {
+            try {
+              const res = await VW.sb.rpc('onboarding_save', { p: payload });
+              if (!res.error) localStorage.removeItem('vw_onb');
+            } catch (e) {}
+          }
+        }
+        finish(!!r.needsConfirm, email);
+      });
+
+      /* ---------- the last screen ---------- */
+      function goalLabel() {
+        const M = { ielts: 'a band score', study_abroad: 'studying abroad', career: 'work and career', school: 'school and lessons', travel: 'travel and people', self_growth: 'becoming someone else' };
+        if (W.goal === 'other') return W.goal_other || 'your own reason';
+        const base = M[W.goal] || '';
+        // say the follow-up back too — "a band score · 7.0" reads like their answer
+        const det = (window.VW && VW.goalDetailLabel) ? VW.goalDetailLabel(W.goal, W.goal_detail) : '';
+        return det ? (base + ' \u00b7 ' + det) : base;
+      }
+      function deadlineLabel() {
+        if (!W.goal_deadline) return '';
+        const d = new Date(W.goal_deadline + 'T00:00:00');
+        if (isNaN(d.getTime())) return '';
+        try { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); }
+        catch (e) { return W.goal_deadline; }
+      }
+      function row(lbl, val) { return '<div class="done-row"><span>' + lbl + '</span><b>' + VW.esc(String(val)) + '</b></div>'; }
+      function summary() {
+        const out = [row('Name', (W.name || '—') + (W.surname ? ' ' + W.surname : ''))];
+        if (W.role) out.push(row('Role', W.role === 'teacher' ? 'teacher' : 'learner'));
+        if (W.birth_date) { const p = W.birth_date.split('-'); out.push(row('Age', age(+p[0], +p[1], +p[2]) + ' years old')); }
+        if (W.teach_focus)  out.push(row('Teaching', ({ exams:'exam preparation', school:'school and college', general:'general English', business:'business English', young:'young learners', other:'your own thing' })[W.teach_focus] || W.teach_focus));
+        if (W.teach_levels) out.push(row('Levels', W.teach_levels === 'MIXED' ? 'all sorts' : W.teach_levels));
+        if (W.teach_where)  out.push(row('Where', ({ school:'a school or college', centre:'a language centre', private:'privately', online:'online' })[W.teach_where] || W.teach_where));
+        if (W.goal) out.push(row('Here for', goalLabel()));
+        if (W.goal_deadline) out.push(row('By', deadlineLabel()));
+        if (W.level_start) out.push(row('Starting at', W.level_start));
+        if (W.daily_minutes) out.push(row('Every day', W.daily_minutes + ' minutes'));
+        if (W.about) out.push(row('Your story', 'saved — Flamona will remember it'));
+        if (W.role !== 'teacher') out.push(row('Class code', W.teacher_code || 'none yet — you can join from My class'));
+        return out.join('');
+      }
+      /* ---------- fireworks ----------
+         Half a dozen shells fired a beat apart so it pops rather than dumps,
+         each one a ring of sparks plus a few emoji that tumble as they fall.
+         One rAF loop, one canvas, and it tears itself down when the last spark
+         dies — nothing keeps running behind the page. */
+      function fireworks() {
+        let reduce = false;
+        try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+        if (reduce) return;
+        const cv = document.getElementById('fx');
+        if (!cv || !cv.getContext) return;
+        const ctx = cv.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        function size() { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+        size(); addEventListener('resize', size);
+        cv.classList.add('on');
+
+        const COLORS = ['#2f6fd0', '#7fb0ec', '#0a0a0a', '#b6d0f0', '#1c4e9c'];
+        const GLYPHS = ['★', '✦', '✨', '🎉', '🦉'];
+        const parts = [];
+        function shell(x, y) {
+          const n = 34 + Math.floor(Math.random() * 14);
+          for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n + Math.random() * .2;
+            const sp = 2.6 + Math.random() * 4.4;
+            parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.2,
+              r: 1.6 + Math.random() * 2.4, c: COLORS[(Math.random() * COLORS.length) | 0],
+              life: 62 + Math.random() * 34, age: 0, g: null, rot: 0, spin: 0 });
+          }
+          for (let i = 0; i < 5; i++) {
+            const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 3;
+            parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2,
+              r: 13 + Math.random() * 8, c: '', life: 82 + Math.random() * 40, age: 0,
+              g: GLYPHS[(Math.random() * GLYPHS.length) | 0], rot: Math.random() * 6.28, spin: (Math.random() - .5) * .18 });
+          }
+        }
+
+        // where the card is, so the shells go off around it rather than at random
+        const box = (document.querySelector('.card') || document.body).getBoundingClientRect();
+        const cx = box.left + box.width / 2, cy = box.top + Math.min(box.height * .34, innerHeight * .4);
+        const shots = [[cx, cy], [cx - box.width * .34, cy + 40], [cx + box.width * .34, cy + 20],
+                       [cx - box.width * .16, cy - 60], [cx + box.width * .18, cy - 46], [cx, cy + 90]];
+        let waiting = shots.length;
+        shots.forEach(function (pt, i) {
+          if (i === 0) { shell(pt[0], pt[1]); waiting--; return; }
+          setTimeout(function () { shell(pt[0], pt[1]); waiting--; }, i * 190);
+        });
+
+        let raf = 0;
+        (function tick() {
+          ctx.clearRect(0, 0, innerWidth, innerHeight);
+          for (let i = parts.length - 1; i >= 0; i--) {
+            const p = parts[i];
+            p.age++;
+            p.vy += 0.062;            // gravity
+            p.vx *= 0.985; p.vy *= 0.985;
+            p.x += p.vx; p.y += p.vy; p.rot += p.spin;
+            const t = p.age / p.life;
+            if (t >= 1) { parts.splice(i, 1); continue; }
+            ctx.globalAlpha = t < .75 ? 1 : (1 - t) / .25;
+            if (p.g) {
+              ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+              ctx.font = p.r + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(p.g, 0, 0); ctx.restore();
+            } else {
+              ctx.fillStyle = p.c;
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+          if (parts.length || waiting > 0) { raf = requestAnimationFrame(tick); }
+          else { cancelAnimationFrame(raf); cv.classList.remove('on'); removeEventListener('resize', size); }
+        })();
+      }
+
+      function finish(needsConfirm, email) {
+        at = LAST; paint(1);
+        setTimeout(fireworks, 260);
+        const list = $('doneList');
+        list.innerHTML = summary();
+        Array.prototype.forEach.call(list.children, (r, i) => { r.style.animationDelay = (0.12 + i * 0.08) + 's'; });
+        if (!needsConfirm) return;
+        $('doneTitle').textContent = 'One email away.';
+        $('doneHint').innerHTML = 'All of this is saved. Confirm <b>' + VW.esc(email) + '</b>, log in once, and it is waiting for you.';
+        const btn = $('doneGo');
+        btn.removeAttribute('href');
+        btn.style.cursor = 'pointer';
+        btn.innerHTML = 'Back to log in <span aria-hidden="true">&rarr;</span>';
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          document.body.classList.remove('wiz-done');
+          setMode('login');
+          $('li_email').value = email;
+          msg.className = 'msg show ok';
+          msg.innerHTML = 'Confirm <b>' + VW.esc(email) + '</b> then log in. <a id="resend" style="text-decoration:underline;cursor:pointer">Resend email</a>';
+          const rl = $('resend');
+          if (rl) rl.addEventListener('click', async () => { rl.textContent = 'Sending…'; const res = await VW.auth.resend(email); rl.textContent = res.ok ? 'Sent ✓' : (res.error || 'Failed'); });
+        });
+      }
+
+      paint(0);
+    })();
+  });
+</script>
+</body>
+</html>

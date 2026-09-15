@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flamona — Teaching</title>
+<meta name="robots" content="noindex">
+<script>
+/* The class page is part of the teaching dashboard now. Anything that
+   still points here — an old bookmark, a link in a message — lands on
+   the same class inside it. */
+(function () {
+  var q = '';
+  try {
+    var c = new URLSearchParams(location.search).get('class');
+    q = c ? '?class=' + encodeURIComponent(c) : '?v=class';
+  } catch (e) { q = '?v=class'; }
+  location.replace('teacher.html' + q);
+})();
+</script>
+</head>
+<body><p style="font-family:system-ui;padding:40px">Taking you to your class…
+<a href="teacher.html?v=class">Open the teaching dashboard</a></p></body>
+</html>

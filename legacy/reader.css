@@ -1,0 +1,132 @@
+/* ============================================================
+   Flamona — reading mode.
+
+   What a student opens when a teacher hands them something to
+   read or to listen to. It is the Articles reader, wearing the
+   same clothes: the page goes away, a toolbar sits across the
+   top, and the text runs down one measured column with nothing
+   beside it.
+
+   Nothing here is class-specific. The only thing the class page
+   does is decide when to turn it on.
+   ============================================================ */
+
+html.rd-on, body.rd-on { overflow: hidden; }
+
+.rd {
+  position: fixed; inset: 0; z-index: 120;
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink);
+}
+
+/* how far down you are */
+.rd-prog { flex: none; height: 3px; background: transparent; }
+.rd-prog > i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .1s linear; }
+
+/* ---------- the toolbar ---------- */
+.rd-bar {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 12px clamp(18px, 5vw, 60px);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.rd-bar > * { flex: none; }
+.rd-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+.rb-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--border-dark); background: var(--surface); color: var(--ink-mid);
+  border-radius: 100px; padding: 11px 20px;
+  font-family: var(--sans); font-size: 14px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: background .14s, color .14s, border-color .14s;
+}
+.rb-btn:hover { background: var(--bg2); color: var(--ink); }
+.rb-btn.on { background: var(--ink); color: var(--accent-inv); border-color: var(--ink); }
+.rb-btn svg { width: 16px; height: 16px; flex: none; }
+
+.rb-timer {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border-dark); background: var(--surface); color: var(--ink);
+  border-radius: 100px; padding: 10px 20px;
+  font-family: var(--mono); font-size: 15px; font-weight: 700;
+  cursor: pointer; user-select: none; transition: background .14s, border-color .14s;
+}
+.rb-timer:hover { background: var(--bg2); border-color: var(--ink); }
+.rb-timer.done { color: var(--success); border-color: var(--success); }
+.rb-timer.paused { opacity: .6; }
+
+/* settings, in a small sheet under its button */
+.rd-setwrap { position: relative; }
+.rd-pop {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 10;
+  min-width: 246px; padding: 14px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  display: none; flex-direction: column; gap: 14px;
+}
+.rd-pop.open { display: flex; }
+.rd-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rd-lbl { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-muted); }
+.rd-seg { display: inline-flex; border: 1px solid var(--border-dark); border-radius: 100px; overflow: hidden; }
+.rd-seg button {
+  border: none; background: var(--surface); color: var(--ink-mid);
+  padding: 7px 13px; font-family: var(--mono); font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.rd-seg button + button { border-left: 1px solid var(--border); }
+.rd-seg button:hover { background: var(--bg2); color: var(--ink); }
+.rd-seg button.on { background: var(--ink); color: var(--accent-inv); }
+
+/* ---------- the column ---------- */
+.rd-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; }
+.rd-col {
+  flex: 1; min-width: 0; max-width: 940px; margin: 0 auto;
+  padding: 46px clamp(20px, 5vw, 40px) 120px;
+}
+
+.rd-cat { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); }
+.rd-title {
+  font-family: var(--serif); font-weight: 700; letter-spacing: -.03em; line-height: 1.04;
+  font-size: clamp(32px, 5.4vw, 58px); margin: 14px 0 0; text-wrap: balance;
+}
+.rd-meta { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-muted); margin-top: 14px; }
+.rd-acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.rd-hint { font-size: 13.5px; font-style: italic; color: var(--ink-faint); margin: 22px 0 0; }
+
+.rd-play { position: relative; border-radius: var(--r-lg); overflow: hidden; background: #000; aspect-ratio: 16/9; border: 1px solid var(--border); margin-top: 26px; }
+.rd-play iframe, .rd-play video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.rd-audio { width: 100%; margin-top: 26px; }
+
+.rd-text { margin-top: 30px; font-size: var(--rd-size, 19px); }
+.rd-text h2 { font-family: var(--serif); font-size: 1.5em; font-weight: 700; letter-spacing: -.02em; margin: 40px 0 14px; }
+.rd-text p { line-height: 1.82; color: var(--ink-mid); margin: 0 0 24px; text-align: justify; hyphens: auto; }
+.rd-text p:first-of-type::first-letter {
+  font-family: var(--serif); font-size: 3.1em; line-height: .86; font-weight: 700;
+  float: left; margin: 6px 10px 0 0; color: var(--ink);
+}
+
+/* a word you can ask about */
+.rd-w { cursor: pointer; border-bottom: 1px solid transparent; transition: border-color .12s, color .12s; }
+.rd-w:hover { color: var(--ink); border-bottom-color: var(--border-dark); }
+.rd-w.asked { color: var(--ink); border-bottom: 1px solid var(--ink); }
+
+/* ---------- the vocabulary side ---------- */
+.rd-vocab {
+  flex: none; width: 340px; border-left: 1px solid var(--border); background: var(--surface);
+  display: none; flex-direction: column; overflow-y: auto; padding: 22px 20px 60px;
+}
+body.rd-vocab-open .rd-vocab { display: flex; }
+.rd-vhead { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+.rd-vhead h3 { font-family: var(--serif); font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.rd-vhead .rd-lbl { margin-left: auto; }
+.rd-vlist { display: flex; flex-direction: column; gap: 10px; }
+.rd-vempty { color: var(--ink-faint); font-size: 13.5px; line-height: 1.65; }
+
+@media (max-width: 900px) {
+  .rd-bar { padding: 10px 14px; gap: 7px; overflow-x: auto; }
+  .rb-btn { padding: 9px 13px; font-size: 12.5px; }
+  .rb-timer { padding: 8px 14px; font-size: 13.5px; }
+  .rb-btn .lbl { display: none; }
+  .rd-col { padding: 30px 20px 100px; }
+  .rd-text { font-size: var(--rd-size, 17.5px); }
+  .rd-vocab { position: fixed; inset: auto 0 0 0; width: auto; max-height: 62vh; border-left: none; border-top: 1px solid var(--border); border-radius: 20px 20px 0 0; box-shadow: var(--shadow-lg); z-index: 10; }
+}

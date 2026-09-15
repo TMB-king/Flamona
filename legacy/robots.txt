@@ -1,0 +1,17 @@
+# Flamona — vocabworld.app
+User-agent: *
+Allow: /
+
+# signed-in surfaces: nothing useful for a crawler, and they redirect anyway
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /admin
+Disallow: /chat
+Disallow: /classroom
+Disallow: /my-class
+Disallow: /teacher
+Disallow: /teacher-class
+Disallow: /material
+Disallow: /mock-report
+
+Sitemap: https://vocabworld.app/sitemap.xml

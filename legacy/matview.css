@@ -1,0 +1,101 @@
+/* ============================================================
+   Flamona — how a teacher's material looks.
+
+   The rule this file exists to keep: a class material is not a
+   second-class page. A vocabulary book a teacher made is laid out
+   the way the Library lays out Essential 1-6. A reading they wrote
+   is set the way an article is set. A clip they shared plays the
+   way the Listening player plays. Same shelf, same card, same
+   column, same type — the only difference is who may open it.
+
+   Loaded after app.css and teach.css, which own the tokens, the
+   tags, the panels and the reader column this builds on.
+   ============================================================ */
+
+/* ---------- the shelf: a book, the way the Library shows one ---------- */
+.mv-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 14px; }
+.mv-book {
+  position: relative; aspect-ratio: 3/4.1; border-radius: var(--r-md);
+  border: 1px solid var(--border); background: var(--bg2);
+  padding: 18px 16px; display: flex; flex-direction: column; justify-content: space-between;
+  text-align: left; cursor: pointer; overflow: hidden;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.mv-book::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--border-dark); }
+.mv-book:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--border-dark); }
+.mv-book.live { background: var(--ink); border-color: var(--ink); }
+.mv-book.live::after { background: var(--gold); }
+.mv-book .bn { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); }
+.mv-book.live .bn { color: var(--accent-inv); opacity: .55; }
+.mv-book .bnum { font-family: var(--serif); font-size: 34px; font-weight: 700; line-height: .9; letter-spacing: -.02em; }
+.mv-book.live .bnum { color: var(--accent-inv); }
+.mv-book .bmeta { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); line-height: 1.6; }
+.mv-book.live .bmeta { color: var(--accent-inv); opacity: .6; }
+
+/* ---------- units, the way the Library shows them ---------- */
+.mv-units { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.mv-unit {
+  border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface);
+  padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 14px;
+  text-align: left; cursor: pointer;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.mv-unit:hover { border-color: var(--ink); transform: translateY(-3px); box-shadow: var(--shadow); }
+.mv-unit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.mv-unit-n { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); }
+.mv-unit-name { font-family: var(--serif); font-size: 25px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; margin-top: 5px; }
+.mv-unit-sub { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); margin-top: 7px; letter-spacing: .04em; }
+.mv-unit-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--border); }
+.mv-unit-words { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
+.mv-unit-go { font-family: var(--mono); font-size: 11px; color: var(--ink); }
+
+/* ---------- cards, the way Articles shows them ---------- */
+.mv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+.mv-card {
+  border: 1px solid var(--border); border-radius: var(--r-xl); background: var(--surface);
+  box-shadow: var(--shadow); padding: 22px 22px 18px; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.mv-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--border-dark); }
+.mv-cat { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); }
+.mv-card h3 { font-family: var(--serif); font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 10px 0 0; }
+.mv-card .mv-ex { font-size: 14px; line-height: 1.6; color: var(--ink-mid); margin: 9px 0 0;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mv-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); }
+.mv-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+.mv-prog { height: 4px; border-radius: 100px; background: var(--bg3); overflow: hidden; margin-top: 14px; }
+.mv-prog > i { display: block; height: 100%; background: var(--ink); border-radius: 100px; }
+
+/* ---------- the reader shell inside a class ---------- */
+.mv-open { display: flex; flex-direction: column; gap: 4px; }
+.mv-crumb {
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink-muted); background: none; border: none; padding: 6px 0; cursor: pointer;
+}
+.mv-crumb:hover { color: var(--ink); }
+.mv-head { padding: 10px 0 4px; }
+.mv-head .eyebrow { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); }
+.mv-head h1 { font-family: var(--serif); font-size: clamp(28px, 4.4vw, 44px); font-weight: 700; letter-spacing: -.03em; line-height: 1.06; margin: 12px 0 0; text-wrap: balance; }
+.mv-head .sub { color: var(--ink-mid); font-size: 15px; line-height: 1.65; max-width: 58ch; margin: 12px 0 0; }
+.mv-body { margin-top: 30px; }
+
+/* the thin bar that fills as you read */
+.mv-rail { position: sticky; top: 0; height: 3px; background: var(--bg3); border-radius: 100px; overflow: hidden; margin-bottom: 18px; z-index: 5; }
+.mv-rail > i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .2s; }
+
+/* a clip, sized like the player */
+.mv-play { position: relative; border-radius: var(--r-lg); overflow: hidden; background: #000; aspect-ratio: 16/9; border: 1px solid var(--border); }
+.mv-play iframe, .mv-play video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.mv-audio { width: 100%; margin: 4px 0; }
+
+/* words: one column on a phone, two where there is room */
+.mv-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+
+@media (max-width: 760px) {
+  .mv-units { grid-template-columns: 1fr; }
+  .mv-shelf { grid-template-columns: repeat(3, 1fr); }
+  .mv-grid { grid-template-columns: 1fr; gap: 14px; }
+}

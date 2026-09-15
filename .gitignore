@@ -1,43 +1,32 @@
-# dependencies
+# Flamona — Next.js app at the root, legacy static app under legacy/
 node_modules/
-flamona-next/node_modules/
-
-# build output
 .next/
 out/
-dist/
-flamona-next/.next/
+tsconfig.tsbuildinfo
 
-# environment / secrets — never commit these
+# secrets — never in git (the app only needs NEXT_PUBLIC_* at build time)
 .env
 .env.*
 !.env.local.example
 *.pem
 
+# deploy tooling
+.vercel/
+.supabase/
+
+# scratch, archives and transfer files
+Claude outputs/
+_archive/
+_to_delete/
+marketing/
+*.tar.gz
+*.zip
+
 # editor & OS noise
+.fuse_hidden*
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-.fuse_hidden*
-
-# stale local copies
 *.bak
 *.orig
-*~
-
-# deploy
-.vercel/
-.supabase/
-
-.vercel
-.env*
-_to_delete/
-
-# transfer archives, scratch and old code snapshots — never in git
-*.tar.gz
-*.zip
-Claude outputs/
-_archive/
-flamona-next/tsconfig.tsbuildinfo
-flamona-next/.env.production

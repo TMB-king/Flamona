@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flamona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css?v=fl17">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="guard.js?v=3" defer></script>
+<script>(function(){try{var d=document.documentElement,s=d.style;if(localStorage.getItem('vw_theme')==='dark')d.classList.add('dark');if(localStorage.getItem('vw_nav_pos')!=='top')d.classList.add('nav-side');if(localStorage.getItem('vw_side_mini')==='1')d.classList.add('side-mini');requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('vw-anim')})});var f=localStorage.getItem('vw_font'),M={inter:["'Inter',system-ui,sans-serif","Inter:wght@300..700"],system:["system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",0],serif:["'Lora',Georgia,serif","Lora:wght@400..600"],rounded:["'Nunito','Segoe UI',sans-serif","Nunito:wght@400..700"],montserrat:["'Montserrat',system-ui,sans-serif","Montserrat:wght@400..700"]};if(f&&M[f]){s.setProperty('--sans',M[f][0]);s.setProperty('--serif',M[f][0]);s.setProperty('--mono',M[f][0]);if(M[f][1]){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+M[f][1]+'&display=swap';document.head.appendChild(l);}}}catch(e){}})();</script>
+<style>
+  /* goal follow-up + target date */
+  .ob-when { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:16px; }
+  .ob-marks { display:grid; grid-template-columns:repeat(auto-fit,minmax(208px,1fr)); gap:10px; margin-top:4px; }
+  .ob-mark { display:flex; align-items:center; gap:10px; border:1px solid var(--border); border-radius:12px; padding:9px 12px; background:var(--surface); }
+  /* these sit outside .field, and app.css has no generic input rule — without this
+     they render as bare browser boxes next to the rounded fields above */
+  .ob-mark input, .ob-when input[type=date] { background:var(--bg); border:1.5px solid var(--border-dark);
+    border-radius:11px; padding:9px 11px; font-family:var(--sans); font-size:14.5px; color:var(--ink);
+    outline:none; transition:border-color .18s, box-shadow .18s; }
+  .ob-mark input:focus, .ob-when input[type=date]:focus { border-color:var(--ink); box-shadow:var(--ring); }
+  .ob-mark input { width:84px; flex:none; text-align:right; font-variant-numeric:tabular-nums; }
+  .ob-mark span { font-size:13px; color:var(--ink-mid); line-height:1.35; }
+  .ob-mark.on { border-color:var(--border-dark); }
+  .ob-mark:not(.on) { background:var(--bg2); }
+  .ob-mark:not(.on) input, .ob-mark:not(.on) span { opacity:.45; }
+  .ob-tick { flex:none; width:20px; height:20px; border-radius:6px; border:1.5px solid var(--border-dark);
+    background:var(--bg); cursor:pointer; padding:0; position:relative; transition:background .15s, border-color .15s; }
+  .ob-tick:hover { border-color:var(--ink); }
+  .ob-mark.on .ob-tick { background:var(--ink); border-color:var(--ink); }
+  .ob-mark.on .ob-tick::after { content:''; position:absolute; left:6px; top:2px; width:5px; height:10px;
+    border:solid var(--accent-inv); border-width:0 2px 2px 0; transform:rotate(42deg); }
+  .ob-when .label { margin:0; }
+  .ob-when input[type=date] { flex:0 1 190px; }
+  .ob-clear { background:none; border:0; padding:0; font:inherit; font-size:12.5px; color:var(--ink-muted);
+    text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+  .ob-clear:hover { color:var(--ink); }
+  @media (max-width:520px) { .ob-when input[type=date] { flex:1 1 100%; } }
+
+  main { max-width: 760px; }
+  .page-head { padding-top: 44px; margin-bottom: 32px; }
+  .page-head h1 { font-family: var(--serif); font-size: clamp(34px, 5vw, 56px); font-weight: 700; letter-spacing: -.03em; line-height: 1.06; margin-top: 14px; }
+
+  .card { border: 1px solid var(--border); border-radius: 18px; background: var(--surface); padding: 24px 26px; margin-bottom: 20px; }
+  .card h2 { font-family: var(--serif); font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .card .sub { font-size: 13px; color: var(--ink-muted); margin-bottom: 18px; }
+
+  .ava-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+  .ava { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border-dark); background: var(--ink); position: relative; }
+  .ava img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .ava .init { width: 100%; height: 100%; display: grid; place-items: center; font-family: var(--serif); font-weight: 700; font-size: 40px; color: var(--accent-inv); }
+  .msg { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); margin-top: 8px; min-height: 14px; }
+
+  .field { margin-bottom: 16px; }
+  .field label { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-muted); display: block; margin-bottom: 7px; }
+  .field input { width: 100%; background: var(--bg); border: 1.5px solid var(--border-dark); border-radius: 12px; padding: 13px 15px; font-family: var(--sans); font-size: 15px; color: var(--ink); outline: none; transition: all .18s; }
+  .field input:focus { border-color: var(--ink); box-shadow: var(--ring); }
+  .field .ro { font-size: 15px; color: var(--ink-mid); padding: 4px 0; }
+
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { padding: 9px 16px; border: 1px solid var(--border-dark); border-radius: 100px; background: var(--bg); font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--ink-mid); cursor: pointer; transition: all .15s; }
+  .opt:hover { border-color: var(--ink-muted); }
+  .opt.active { background: var(--ink); border-color: var(--ink); color: var(--accent-inv); }
+  /* Four chips cannot hold every honest answer — 45 minutes and 90 minutes are
+     the ones people actually give. The chips stay for the common cases; this is
+     for everything else, and the two clear each other so only one is ever the
+     answer. */
+  .opt-free { display: inline-flex; align-items: center; gap: 7px; border: 1px dashed var(--border-dark);
+              border-radius: 100px; padding: 4px 14px 4px 6px; background: var(--bg); transition: border-color .15s; }
+  .opt-free:focus-within { border-color: var(--ink); border-style: solid; }
+  .opt-free input { width: 56px; border: 0; background: none; outline: none; text-align: right;
+                    font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--ink);
+                    font-variant-numeric: tabular-nums; padding: 5px 0; -moz-appearance: textfield; }
+  .opt-free input::-webkit-outer-spin-button, .opt-free input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .opt-free span { font-size: 13px; color: var(--ink-muted); }
+
+  .name-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 520px) { .name-2 { grid-template-columns: 1fr; } }
+  .opt-tag { font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: var(--ink-faint); border: 1px solid var(--border); border-radius: 100px; padding: 1px 6px; margin-left: 6px; text-transform: uppercase; }
+  .dob3 { display: grid; grid-template-columns: 84px 1fr 106px; gap: 9px; }
+  .dob3 input, .dob3 select { width: 100%; background: var(--bg); border: 1.5px solid var(--border-dark); border-radius: 12px; padding: 12px 13px; font-family: var(--sans); font-size: 15px; color: var(--ink); outline: none; transition: all .18s; }
+  .dob3 input:focus, .dob3 select:focus { border-color: var(--ink); box-shadow: var(--ring); }
+  .dob3 input::-webkit-outer-spin-button, .dob3 input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .dob3 input[type=number] { -moz-appearance: textfield; }
+  .ob-note { font-size: 12.5px; color: var(--ink-muted); margin-top: 8px; min-height: 16px; }
+  #obOther, #obAbout { width: 100%; background: var(--bg); border: 1.5px solid var(--border-dark); border-radius: 12px; padding: 13px 15px; font-family: var(--sans); font-size: 15px; line-height: 1.6; color: var(--ink); outline: none; resize: vertical; transition: all .18s; }
+  #obOther:focus, #obAbout:focus { border-color: var(--ink); box-shadow: var(--ring); }
+  .ob-count { font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint); text-align: right; margin-top: 6px; }
+  .ob-empty { font-size: 13px; line-height: 1.6; color: var(--ink-mid); background: var(--bg2); border: 1px dashed var(--border-dark); border-radius: 12px; padding: 12px 14px; margin-bottom: 20px; }
+  .ob-err { font-size: 13px; color: var(--danger, #b42318); min-height: 18px; margin-bottom: 6px; }
+
+  .set-block { margin-bottom: 18px; }
+  .set-block > .label { display: block; margin-bottom: 9px; }
+
+  .pstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .pstat { padding: 18px 0; text-align: center; border-right: 1px solid var(--border); }
+  .pstat:last-child { border-right: none; }
+  .pstat b { font-family: var(--serif); font-size: 28px; font-weight: 700; display: block; line-height: 1; }
+  .pstat span { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); margin-top: 6px; display: block; }
+  @media (max-width: 540px) { .pstats { grid-template-columns: repeat(2, 1fr); } .pstat:nth-child(2) { border-right: none; } .pstat:nth-child(1), .pstat:nth-child(2) { border-bottom: 1px solid var(--border); } }
+
+  .plan-badge { display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; background: var(--ink); color: var(--accent-inv); border-radius: 100px; padding: 3px 10px; }
+  .plan-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 18px; }
+  .plan-mini { flex: 1; min-width: 150px; border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px; }
+  .plan-mini .pm-name { font-family: var(--serif); font-size: 16px; font-weight: 700; display: block; }
+  .plan-mini .pm-price { font-family: var(--mono); font-size: 13px; color: var(--ink-mid); margin-top: 4px; display: block; }
+  .plan-mini .pm-price s { color: var(--ink-faint); margin-right: 4px; }
+  .plan-mini .pm-price small { color: var(--ink-muted); }
+  .tok-box { margin: 4px 0 18px; }
+  .tok-box .tb-head { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 10px; }
+  .tok-row { display: flex; align-items: center; gap: 12px; margin: 9px 0; }
+  .tok-row .tk-name { flex: 0 0 92px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .tok-row .tk-bar { flex: 1; height: 7px; border-radius: 100px; background: var(--bg3, var(--bg2)); overflow: hidden; }
+  .tok-row .tk-bar i { display: block; height: 100%; border-radius: 100px; background: var(--ink); }
+  .tok-row .tk-num { flex: 0 0 auto; font-family: var(--mono); font-size: 11.5px; color: var(--ink-mid); min-width: 92px; text-align: right; }
+  .tok-box .tb-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 8px; }
+  .promo-code { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 18px; font-weight: 600; letter-spacing: .06em; border: 1px dashed var(--border-dark); border-radius: 12px; padding: 11px 16px; }
+  .promo-earn { display: flex; gap: 24px; flex-wrap: wrap; margin: 18px 0; }
+  .promo-earn .pe b { font-family: var(--serif); font-size: 22px; font-weight: 700; display: block; line-height: 1; }
+  .promo-earn .pe span { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); margin-top: 5px; display: block; }
+</style>
+<script src="logo.js?v=4" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="page-head">
+    <div class="eyebrow fade-up"><span class="rule"></span>Account</div>
+    <h1 class="fade-up d1">Your profile</h1>
+  </header>
+
+  <!-- avatar + photo -->
+  <div class="card fade-up d2">
+    <div class="ava-row">
+      <div class="ava"><img id="avImg" alt="Avatar"><div class="init" id="avInit">U</div></div>
+      <div>
+        <h2 style="margin-bottom:6px">Profile photo</h2>
+        <div class="opts">
+          <button class="opt" id="avBtn">Upload photo</button>
+          <button class="opt" id="avRemove">Remove</button>
+        </div>
+        <div class="msg" id="avMsg"></div>
+        <input type="file" id="avFile" accept="image/*" style="display:none">
+      </div>
+    </div>
+  </div>
+
+  <!-- account details -->
+  <div class="card fade-up d2">
+    <h2>Account details</h2>
+    <div class="sub">Update how your name appears across Flamona.</div>
+    <div class="name-2">
+      <div class="field">
+        <label>Display name</label>
+        <input type="text" id="pName" placeholder="Your name" maxlength="40">
+      </div>
+      <div class="field">
+        <label>Surname <span class="opt-tag">optional</span></label>
+        <input type="text" id="pSurname" placeholder="Surname" maxlength="40">
+      </div>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <div class="ro" id="pEmail">—</div>
+    </div>
+    <button class="btn btn-primary" id="saveBtn">Save changes</button>
+    <span class="msg" id="saveMsg" style="display:inline-block;margin-left:12px"></span>
+  </div>
+
+  <!-- everything given at sign-up — kept here so none of it is a one-way door -->
+  <div class="card fade-up d2">
+    <h2>About you</h2>
+    <div class="sub">You answered these when you joined. Flamona reads them to decide what to put in front of you — change any of them the moment they stop being true.</div>
+    <div class="ob-empty" id="obEmpty" style="display:none">Nothing here yet — you joined before Flamona started asking. Fill in whatever you like and hit Save; every one of them is optional.</div>
+
+    <div class="set-block">
+      <span class="label">Your role</span>
+      <div class="opts" id="obRole">
+        <button type="button" class="opt" data-v="student">I am learning</button>
+        <button type="button" class="opt" data-v="teacher">I teach</button>
+      </div>
+    </div>
+
+    <div class="set-block">
+      <span class="label">Date of birth</span>
+      <div class="dob3">
+        <input type="number" id="obDd" placeholder="DD" min="1" max="31" aria-label="Day">
+        <select id="obMm" aria-label="Month"><option value="">Month</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+        <input type="number" id="obYy" placeholder="YYYY" min="1900" max="2026" aria-label="Year">
+      </div>
+      <div class="ob-note" id="obAge"></div>
+    </div>
+
+    <div class="set-block">
+      <span class="label">What you are here for</span>
+      <div class="opts" id="obGoal">
+        <button type="button" class="opt" data-v="ielts">A band score</button>
+        <button type="button" class="opt" data-v="study_abroad">Study abroad</button>
+        <button type="button" class="opt" data-v="career">Work and career</button>
+        <button type="button" class="opt" data-v="school">School and lessons</button>
+        <button type="button" class="opt" data-v="travel">Travel and people</button>
+        <button type="button" class="opt" data-v="self_growth">To become someone else</button>
+        <button type="button" class="opt" data-v="other">Something of my own</button>
+      </div>
+      <input type="text" id="obOther" maxlength="120" placeholder="In one line — what is it?" style="display:none;margin-top:10px">
+
+      <!-- the follow-up that belongs to the chosen goal (goals.js), and the date
+           they are working towards — the same two answers the sign-up wizard asks -->
+      <div id="obDetailWrap" style="display:none;margin-top:16px">
+        <span class="label" id="obDetailQ"></span>
+        <div class="opts" id="obDetail"></div>
+      </div>
+      <div class="ob-when">
+        <span class="label" for="obDeadline">Target date <span class="opt-tag">optional</span></span>
+        <input type="date" id="obDeadline">
+        <button type="button" class="ob-clear" id="obDeadlineClear" style="display:none">Clear</button>
+      </div>
+
+      <!-- the numbers the dashboard bar is measured against. Flamona picks sensible
+           defaults per goal; anyone with their own plan sets their own here. -->
+      <div id="obMarksWrap" style="display:none;margin-top:18px">
+        <span class="label">Target progress numbers <span class="opt-tag">optional</span></span>
+        <div class="ob-marks" id="obMarks"></div>
+        <div class="ob-note">Tick what should count towards the bar on Progress. An empty box uses Flamona’s number for it.</div>
+      </div>
+    </div>
+
+    <div class="set-block">
+      <span class="label">Level you started at</span>
+      <div class="opts" id="obLevel">
+        <button type="button" class="opt" data-v="A1">A1</button><button type="button" class="opt" data-v="A2">A2</button>
+        <button type="button" class="opt" data-v="B1">B1</button><button type="button" class="opt" data-v="B2">B2</button>
+        <button type="button" class="opt" data-v="C1">C1</button><button type="button" class="opt" data-v="C2">C2</button>
+      </div>
+    </div>
+
+    <div class="set-block">
+      <span class="label">Minutes a day</span>
+      <div class="opts" id="obMins">
+        <button type="button" class="opt" data-v="10">10 min</button><button type="button" class="opt" data-v="20">20 min</button>
+        <button type="button" class="opt" data-v="30">30 min</button><button type="button" class="opt" data-v="60">60 min</button>
+        <label class="opt-free" title="Any number from 1 to 600">
+          <input type="number" id="obMinsFree" min="1" max="600" step="5" inputmode="numeric" placeholder="45" aria-label="Minutes a day">
+          <span>min</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="set-block">
+      <span class="label">Your story</span>
+      <textarea id="obAbout" maxlength="600" rows="4" placeholder="Who you are, what you do, what you are fighting for."></textarea>
+      <div class="ob-count"><span id="obCount">0</span> / 600</div>
+    </div>
+
+    <div class="ob-err" id="obErr"></div>
+    <button class="btn btn-primary" id="obSave">Save</button>
+    <span class="msg" id="obMsg" style="display:inline-block;margin-left:12px"></span>
+  </div>
+
+  <!-- subscription -->
+  <div class="card fade-up d2">
+    <h2>Subscription</h2>
+    <div class="sub">You're currently on the <span class="plan-badge" id="planBadge">Free</span> plan — upgrade anytime for the full library and every study mode.</div>
+    <div class="plan-row">
+      <div class="plan-mini"><span class="pm-name">Standard</span><span class="pm-price">38 000 so'm <small>/ month</small></span></div>
+      <div class="plan-mini"><span class="pm-name">Pro</span><span class="pm-price">85 000 so'm <small>/ month</small></span></div>
+      <div class="plan-mini"><span class="pm-name">Ultra</span><span class="pm-price">119 000 so'm <small>/ month</small></span></div>
+    </div>
+    <div id="tokBox" class="tok-box"></div>
+    <a class="btn btn-primary" href="pricing.html">Upgrade plan ✦</a>
+  </div>
+
+  <!-- public profile -->
+  <div class="card fade-up d2">
+    <h2>Public profile</h2>
+    <div class="sub">Your username lets others find you. Choose whether your profile is public or private.</div>
+    <div id="ppBody"><div class="msg">Loading…</div></div>
+    <div class="set-block" style="margin-top:18px">
+      <span class="label" style="font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-muted)">Find people</span>
+      <div class="field" style="margin:8px 0 0"><input id="ppSearch" placeholder="Search by username or name…" autocomplete="off"></div>
+      <div id="ppResults"></div>
+    </div>
+  </div>
+
+  <!-- invite friends — 5 signups (no payment needed) = 1 month of Pro, automatic -->
+  <div class="card fade-up d2">
+    <h2>Invite friends</h2>
+    <div class="sub">Bring <b>5 friends</b> to Flamona and get <b>1 month of Pro free</b> — they don't need to buy anything, just sign up with your link.</div>
+    <div id="inviteBody"><div class="msg">Loading…</div></div>
+  </div>
+
+  <!-- preferences -->
+  <div class="card fade-up d3">
+    <h2>Preferences</h2>
+    <div class="sub">Personalise your daily target and the look of the app.</div>
+
+    <div class="set-block">
+      <span class="label">Daily goal</span>
+      <div class="opts" id="goalOpts">
+        <button class="opt" data-goal="5">5 words</button>
+        <button class="opt" data-goal="10">10 words</button>
+        <button class="opt" data-goal="20">20 words</button>
+        <button class="opt" data-goal="30">30 words</button>
+      </div>
+    </div>
+
+    <div class="set-block">
+      <span class="label">Where the menu lives</span>
+      <div class="opts">
+        <button class="opt" data-nav-val="top">Across the top</button>
+        <button class="opt" data-nav-val="side">Down the left</button>
+      </div>
+      <p class="hint" style="margin-top:8px;font-size:12.5px;color:var(--ink-muted);line-height:1.55">
+        Chosen when you signed up, changeable here whenever you like. It follows your account, so a new phone
+        finds the menu where you left it.</p>
+    </div>
+
+    <div class="set-block">
+      <span class="label">Theme</span>
+      <div class="opts">
+        <button class="opt" data-theme-val="light">Light</button>
+        <button class="opt" data-theme-val="dark">Dark</button>
+      </div>
+    </div>
+
+    <div class="set-block">
+      <span class="label">Font</span>
+      <div class="opts" id="fontOpts"></div>
+    </div>
+  </div>
+
+  <!-- stats -->
+  <div class="card fade-up d3">
+    <h2 style="margin-bottom:14px">Your stats</h2>
+    <div class="pstats">
+      <div class="pstat"><b id="sWords">0</b><span>Words learned</span></div>
+      <div class="pstat"><b id="sLevel">1</b><span>Level</span></div>
+      <div class="pstat"><b id="sStreak">0</b><span>Day streak</span></div>
+      <div class="pstat"><b id="sSaved">0</b><span>Saved</span></div>
+    </div>
+  </div>
+
+  <div class="fade-up d3" style="margin-bottom:40px">
+    <button class="btn btn-ghost" id="logoutBtn2" style="color:var(--danger);border-color:var(--border-dark)">Log out</button>
+  </div>
+</main>
+
+<script src="data-loader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vw-config.js"></script>
+<script src="vw.js?v=dash4"></script>
+<script src="goals.js?v=2"></script>
+<script src="vw-extra.js?v=2"></script>
+<script src="nav.js?v=14"></script>
+<script>
+  VW.boot(function () {
+  VW.initTheme();
+  if (VW.requireAuth()) {
+  VW.mountNav('Profile');
+  const $ = id => document.getElementById(id);
+
+  function renderAvatar() {
+    const a = VW.auth.current();
+    if (a && a.avatar) { $('avImg').src = a.avatar; $('avImg').style.display = 'block'; $('avInit').style.display = 'none'; }
+    else { $('avInit').textContent = ((a && a.name) || 'U').trim().charAt(0).toUpperCase(); $('avImg').style.display = 'none'; $('avInit').style.display = 'grid'; }
+  }
+
+  const u = VW.auth.current();
+  renderAvatar();
+  $('pName').value = u.name || '';
+  $('pEmail').textContent = u.email || '';
+
+  /* stats */
+  $('sWords').textContent = VW.studiedCount();
+  $('sLevel').textContent = VW.level();
+  $('sStreak').textContent = VW.state.streak || 0;
+  $('sSaved').textContent = VW.bookmarkCount();
+
+  /* current plan badge */
+  (function () {
+    const plan = VW.plan ? VW.plan() : 'free';
+    const lbl = plan === 'vip' ? 'VIP' : plan === 'ultra' ? 'Ultra' : plan === 'pro' ? 'Pro' : plan === 'standard' ? 'Standard' : ((VW.isOwner && VW.isOwner()) ? 'Owner' : 'Free');
+    const pb = $('planBadge'); if (pb) pb.textContent = lbl;
+  })();
+
+  /* AI token balance (this month) — Fast / Wise / Genius */
+  (async function () {
+    const box = $('tokBox'); if (!box || !VW.sb) return;
+    const fmt = n => { n = Math.max(0, Math.round(n || 0)); return n >= 1000000 ? (Math.round(n / 100000) / 10) + 'M' : n >= 1000 ? Math.round(n / 1000) + 'K' : String(n); };
+    const TIERS = [['fast', 'Fast'], ['wise', 'Wise'], ['genius', 'Genius']];
+    try {
+      const { data, error } = await VW.sb.rpc('ai_token_balance');
+      if (error || !data || !data.ok) { box.style.display = 'none'; return; }
+      const lims = data.limits || {}, used = data.used || {};
+      const rows = TIERS.filter(t => (lims[t[0]] || 0) > 0).map(function (t) {
+        const lim = lims[t[0]] || 0, us = used[t[0]] || 0, rem = Math.max(0, lim - us);
+        const pct = lim > 0 ? Math.max(2, Math.min(100, Math.round(rem / lim * 100))) : 0;
+        return '<div class="tok-row"><span class="tk-name">' + t[1] + '</span>'
+          + '<span class="tk-bar"><i style="width:' + pct + '%"></i></span>'
+          + '<span class="tk-num">' + fmt(rem) + ' / ' + fmt(lim) + '</span></div>';
+      }).join('');
+      if (!rows) {
+        box.innerHTML = '<div class="tb-head">AI tokens</div><div class="tb-note">Your plan doesn\'t include AI chat tokens. Upgrade to Standard or higher to unlock Flamona AI.</div>';
+        return;
+      }
+      box.innerHTML = '<div class="tb-head">AI tokens left this month</div>' + rows
+        + '<div class="tb-note">Tokens power Flamona AI (chat, tasks, feedback) and refresh at the start of each month.</div>';
+    } catch (e) { box.style.display = 'none'; }
+  })();
+
+  /* invite friends: 5 signups → 1 month of Pro (automatic, no payments involved) */
+  (function () {
+    const host = $('inviteBody');
+    if (!host) return;
+    function bar(n, total) {
+      let dots = '';
+      for (let i = 0; i < total; i++) dots += '<span style="width:26px;height:8px;border-radius:100px;background:' + (i < n ? 'var(--ink)' : 'var(--border-dark)') + ';display:inline-block;margin-right:5px"></span>';
+      return '<div style="margin:12px 0 6px">' + dots + '</div>';
+    }
+    async function load() {
+      try {
+        if (VW.ready) await VW.ready;
+        const u = await VW.sb.auth.getUser();
+        const uid = u && u.data && u.data.user && u.data.user.id;
+        if (!uid) { host.innerHTML = '<div class="msg">Sign in to invite friends.</div>'; return; }
+        const [prof, inv] = await Promise.all([
+          VW.sb.from('profiles').select('username').eq('id', uid).maybeSingle(),
+          VW.sb.rpc('my_invites')
+        ]);
+        const username = prof && prof.data && prof.data.username;
+        const d = (inv && inv.data && inv.data.ok) ? inv.data : { pending: 0, total: 0, needed: 5 };
+        if (!username) {
+          host.innerHTML = '<p style="font-size:14px;color:var(--ink-mid)">Set a <b>username</b> in the “Public profile” section below first — your invite link is built from it.</p>';
+          return;
+        }
+        const link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'auth.html?mode=register&ref=' + encodeURIComponent(username);
+        const until = d.reward_until ? new Date(d.reward_until) : null;
+        host.innerHTML =
+          (until && until > new Date() ? '<p style="font-size:13.5px;font-weight:600;margin:0 0 10px">✸ Pro reward active until ' + until.toLocaleDateString() + '</p>' : '') +
+          '<div class="promo-code" style="font-size:13px;letter-spacing:0">' + VW.esc(link) + '<button class="opt" id="copyInvite" style="padding:6px 12px;flex:none">Copy</button></div>' +
+          bar(Math.min(d.pending, d.needed), d.needed) +
+          '<p style="font-size:13px;color:var(--ink-muted);margin:0"><b>' + d.pending + ' / ' + d.needed + '</b> friends joined toward your next free month' + (d.total > d.pending ? ' · ' + d.total + ' invited in total' : '') + '.</p>';
+        const cb = $('copyInvite');
+        if (cb) cb.addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); cb.textContent = 'Copied ✓'; } catch (e) {} });
+      } catch (e) { host.innerHTML = '<div class="msg">Could not load invites.</div>'; }
+    }
+    load();
+    document.addEventListener('vw:hydrated', load);
+  })();
+
+  /* public profile: username + privacy + people search */
+  (function () {
+    const host = $('ppBody');
+    const lvlOf = x => Math.floor(Math.sqrt((x || 0) / 50)) + 1;
+    function render(acc) {
+      const un = acc && acc.username;
+      if (!un) {
+        host.innerHTML = '<p style="font-size:14px;color:var(--ink-mid);margin-bottom:12px">You don\'t have a username yet.</p>' +
+          '<div class="vw-uname-field" style="max-width:320px"><span class="at">@</span><input id="ppNew" maxlength="20" autocomplete="off" placeholder="username"></div>' +
+          '<div class="vw-uname-msg" id="ppMsg"></div>' +
+          '<button class="btn btn-primary" id="ppCreate" style="margin-top:10px">Create username</button>';
+        wireCreate(); return;
+      }
+      const pub = !!acc.is_public;
+      host.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
+          '<div><div style="font-family:var(--serif);font-size:20px;font-weight:700">@' + VW.esc(un) + '</div>' +
+            '<div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px">' + (acc.followers || 0) + ' followers · ' + (acc.following || 0) + ' following</div></div>' +
+          '<a class="btn btn-ghost" href="' + VW.profileHref(un) + '">View my profile →</a></div>' +
+        '<div class="vw-uname-vis" style="margin:16px 0 0">' +
+          '<button class="vw-vis' + (pub ? ' on' : '') + '" data-pp="1">Public — others can view your profile</button>' +
+          '<button class="vw-vis' + (!pub ? ' on' : '') + '" data-pp="0">Private — only you can see it</button></div>';
+      host.querySelectorAll('[data-pp]').forEach(b => b.addEventListener('click', async () => {
+        const want = b.dataset.pp === '1';
+        host.querySelectorAll('[data-pp]').forEach(x => x.classList.toggle('on', x === b));
+        const r = await VW.setPublic(want);
+        if (r === null && VW.toast) VW.toast('Could not update privacy', {});
+      }));
+    }
+    function wireCreate() {
+      const inp = $('ppNew'), msg = $('ppMsg'); let t = null;
+      inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(async () => {
+        const v = (inp.value || '').trim(); msg.className = 'vw-uname-msg';
+        if (!/^[A-Za-z0-9_]{3,20}$/.test(v)) { msg.textContent = v ? '3-20 letters, numbers or _' : ''; if (v) msg.classList.add('no'); return; }
+        msg.textContent = 'Checking…'; const a = await VW.usernameAvailable(v); if ((inp.value || '').trim() !== v) return;
+        msg.className = 'vw-uname-msg ' + (a ? 'ok' : 'no'); msg.textContent = a ? 'Available ✓' : 'Already taken';
+      }, 350); });
+      $('ppCreate').addEventListener('click', async () => {
+        const v = (inp.value || '').trim();
+        if (!/^[A-Za-z0-9_]{3,20}$/.test(v)) { msg.className = 'vw-uname-msg no'; msg.textContent = '3-20 letters, numbers or _'; return; }
+        const r = await VW.setUsername(v, true);
+        if (r && r.ok) render(await VW.myAccount()); else { msg.className = 'vw-uname-msg no'; msg.textContent = (r && r.error) || 'Could not save'; }
+      });
+    }
+    (VW.ready || Promise.resolve()).then(() => VW.myAccount()).then(render);
+    document.addEventListener('vw:hydrated', () => VW.myAccount().then(render));
+
+    const sinp = $('ppSearch'), res = $('ppResults'); let st = null;
+    if (sinp) sinp.addEventListener('input', () => { clearTimeout(st); st = setTimeout(async () => {
+      const q = (sinp.value || '').trim();
+      if (q.length < 1) { res.innerHTML = ''; return; }
+      const list = await VW.searchUsers(q);
+      if (!list.length) { res.innerHTML = '<div style="font-size:13px;color:var(--ink-muted);padding:10px 2px">No public users found.</div>'; return; }
+      res.innerHTML = list.map(u => '<a href="' + VW.profileHref(u.username) + '" style="display:flex;align-items:center;gap:11px;padding:10px 4px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit">' +
+        '<span style="width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--accent-inv);display:grid;place-items:center;font-family:var(--serif);font-weight:700;overflow:hidden;flex:none">' + (u.avatar_url ? '<img src="' + VW.esc(u.avatar_url) + '" style="width:100%;height:100%;object-fit:cover">' : VW.esc((u.name || u.username || 'U').charAt(0).toUpperCase())) + '</span>' +
+        '<span><span style="font-weight:600;font-size:14px">' + VW.esc(u.name || u.username) + '</span><br><span style="font-family:var(--mono);font-size:12px;color:var(--ink-muted)">@' + VW.esc(u.username) + ' · Lvl ' + lvlOf(u.xp) + '</span></span></a>').join('');
+    }, 300); });
+  })();
+
+  /* daily goal */
+  const dg = VW.dailyGoal();
+  const goalBtns = document.querySelectorAll('#goalOpts .opt');
+  goalBtns.forEach(b => b.classList.toggle('active', +b.dataset.goal === dg.goal));
+  goalBtns.forEach(b => b.addEventListener('click', function () {
+    VW.setDailyGoal(+b.dataset.goal);
+    goalBtns.forEach(x => x.classList.toggle('active', x === b));
+  }));
+
+  /* appearance — font options from VW.PREFS */
+  const P = VW.PREFS || { fonts: [], fontStacks: {} };
+  $('fontOpts').innerHTML = P.fonts.map(function (f) {
+    return '<button class="opt" data-font-val="' + f[0] + '" style="font-family:' + (P.fontStacks[f[0]] || 'inherit') + '">' + f[1] + '</button>';
+  }).join('');
+  document.querySelectorAll('[data-theme-val]').forEach(b => b.addEventListener('click', function () { VW.applyTheme(b.dataset.themeVal); }));
+  document.querySelectorAll('[data-font-val]').forEach(b => b.addEventListener('click', function () { VW.applyFont(b.dataset.fontVal); }));
+  document.querySelectorAll('[data-nav-val]').forEach(b => b.addEventListener('click', function () { VW.applyNav && VW.applyNav(b.dataset.navVal); }));
+  if (VW.refreshPrefsUI) VW.refreshPrefsUI();
+
+  /* avatar upload */
+  $('avBtn').addEventListener('click', function () { $('avFile').click(); });
+  $('avFile').addEventListener('change', async function (e) {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    $('avMsg').textContent = 'Uploading…';
+    const r = await VW.uploadAvatar(f);
+    if (r.ok) { renderAvatar(); $('avMsg').textContent = 'Photo updated ✓'; }
+    else $('avMsg').textContent = r.error || 'Upload failed';
+    e.target.value = '';
+  });
+  $('avRemove').addEventListener('click', async function () {
+    $('avMsg').textContent = 'Removing…';
+    const r = await VW.updateProfile({ avatar_url: '' });
+    if (r.ok) { renderAvatar(); $('avMsg').textContent = 'Photo removed'; }
+    else $('avMsg').textContent = r.error || 'Error';
+  });
+
+  /* ---------- the sign-up answers, loaded and editable ----------
+     onboarding_save writes every key it is handed, and an empty string means
+     NULL — so sending the whole form each time lets a field be cleared here,
+     while the wizard keeps sending only what it collected. */
+  const OB = (function () {
+    const pad = n => String(n).padStart(2, '0');
+    function pick(id) {
+      // minutes has a free field beside its chips; a number typed there wins
+      if (id === 'obMins') {
+        const raw = String($('obMinsFree').value).trim();
+        if (raw !== '') {
+          const n = Number(raw);
+          if (isFinite(n) && n >= 1 && n <= 600) return String(Math.round(n));
+        }
+      }
+      const a = $(id).querySelector('.opt.active'); return a ? a.dataset.v : '';
+    }
+    function set(id, v) {
+      $(id).querySelectorAll('.opt').forEach(function (o) { o.classList.toggle('active', !!v && o.dataset.v === String(v)); });
+      // a saved number that is not one of the chips belongs in the free field
+      if (id === 'obMins') {
+        const free = $('obMinsFree');
+        const onChip = !!$(id).querySelector('.opt.active');
+        free.value = (!onChip && v) ? String(v) : '';
+      }
+    }
+    // the free field and the chips are two ways of answering the same question,
+    // so each one clears the other rather than both being lit at once
+    (function () {
+      const free = $('obMinsFree');
+      free.addEventListener('input', function () {
+        if (String(free.value).trim() !== '') $('obMins').querySelectorAll('.opt').forEach(o => o.classList.remove('active'));
+      });
+      free.addEventListener('blur', function () {
+        const n = Number(String(free.value).trim());
+        if (free.value !== '' && (!isFinite(n) || n < 1 || n > 600)) free.value = '';
+      });
+    })();
+
+    // one choice at a time, and clicking the chosen one again clears it
+    ['obRole', 'obGoal', 'obLevel', 'obMins', 'obDetail'].forEach(function (id) {
+      $(id).addEventListener('click', function (e) {
+        const b = e.target.closest('.opt'); if (!b) return;
+        const was = b.classList.contains('active');
+        $(id).querySelectorAll('.opt').forEach(o => o.classList.remove('active'));
+        if (!was) b.classList.add('active');
+        if (id === 'obMins') $('obMinsFree').value = '';
+        if (id === 'obGoal') { showOther(); paintDetail(); paintMarks(); }
+        $('obErr').textContent = '';
+        $('obEmpty').style.display = 'none';
+      });
+    });
+    function showOther() {
+      const on = pick('obGoal') === 'other';
+      $('obOther').style.display = on ? '' : 'none';
+      if (!on) $('obOther').value = '';
+    }
+    /* The second half of the goal question — the same one the sign-up wizard asks,
+       rebuilt here whenever the goal changes. `keep` is the stored answer on first
+       load; changing the goal drops it, because it belonged to the old goal. */
+    function paintDetail(keep) {
+      const wrap = $('obDetailWrap'), box = $('obDetail');
+      const g = (window.VW && VW.GOALS) ? VW.GOALS[pick('obGoal')] : null;
+      if (!g || !g.detail) { wrap.style.display = 'none'; box.innerHTML = ''; return; }
+      $('obDetailQ').textContent = g.detail.q;
+      box.innerHTML = g.detail.opts.map(function (o) {
+        return '<button type="button" class="opt' + (keep && keep === o.v ? ' active' : '') +
+               '" data-v="' + o.v + '">' + VW.esc(o.label) + '</button>';
+      }).join('');
+      wrap.style.display = '';
+    }
+    /* The numbers behind the dashboard bar. Every metric Flamona can measure is
+       listed, not just the three the goal ships with: the ones the goal counts start
+       switched on, the rest start off, and anyone can change that. An empty box on a
+       metric that is on means "use Flamona's number", which is what the placeholder says. */
+    function paintMarks(saved) {
+      const wrap = $('obMarksWrap'), box = $('obMarks');
+      const goal = pick('obGoal');
+      if (!goal || !window.VW || !VW.METRICS) { wrap.style.display = 'none'; box.innerHTML = ''; return; }
+      const have = saved || {};
+      box.innerHTML = VW.METRICS.map(function (k) {
+        const on    = VW.goalMarkOn(goal, k, have);
+        const def   = VW.goalMarkDefault(goal, k) || VW.MARK_SUGGEST[k] || 1;
+        const raw   = have[k];
+        const val   = (raw != null && raw !== '' && Number(raw) >= 1) ? String(Math.floor(Number(raw))) : '';
+        const label = VW.MARK_LABELS[k] || k;
+        return '<div class="ob-mark' + (on ? ' on' : '') + '" data-metric="' + k + '">' +
+                 '<button type="button" class="ob-tick" role="switch" aria-checked="' + (on ? 'true' : 'false') +
+                   '" aria-label="' + VW.esc(label) + '"></button>' +
+                 '<input type="number" min="1" max="100000" step="1" data-metric="' + k + '"' +
+                   ' placeholder="' + def + '" value="' + VW.esc(val) + '"' + (on ? '' : ' disabled') +
+                   ' aria-label="' + VW.esc(label) + '">' +
+                 '<span>' + VW.esc(label) + '</span>' +
+               '</div>';
+      }).join('');
+      box.querySelectorAll('.ob-tick').forEach(function (b) {
+        b.addEventListener('click', function () {
+          const row = b.closest('.ob-mark'), on = !row.classList.contains('on');
+          row.classList.toggle('on', on);
+          b.setAttribute('aria-checked', on ? 'true' : 'false');
+          const inp = row.querySelector('input');
+          inp.disabled = !on;
+          if (on) inp.focus();
+        });
+      });
+      wrap.style.display = '';
+    }
+    /* What the boxes currently say, ready for goal_targets_set. Every metric is sent
+       explicitly — a number when it is on, 0 when it is off — so switching one off is
+       remembered rather than falling back to the goal's default on the next load. */
+    function markPayload() {
+      const out = {}, goal = pick('obGoal');
+      $('obMarks').querySelectorAll('.ob-mark').forEach(function (row) {
+        const k = row.dataset.metric, inp = row.querySelector('input');
+        if (!row.classList.contains('on')) { out[k] = 0; return; }
+        const v = (inp.value || '').trim();
+        const n = v ? Math.floor(Number(v)) : NaN;
+        if (isFinite(n) && n >= 1 && n <= 100000) { out[k] = n; return; }
+        // on, but no number typed. A metric the goal already counts can go back to
+        // null and keep Flamona's default; one the goal does NOT count has no default
+        // to fall back to, so null there would quietly switch it off again.
+        const def = VW.goalMarkDefault(goal, k);
+        out[k] = def ? null : (VW.MARK_SUGGEST[k] || 1);
+      });
+      return out;
+    }
+    function showDeadlineClear() {
+      $('obDeadlineClear').style.display = $('obDeadline').value ? '' : 'none';
+    }
+    (function wireDeadline() {
+      const inp = $('obDeadline'), t = new Date(); t.setHours(0, 0, 0, 0);
+      const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const max = new Date(t); max.setFullYear(max.getFullYear() + 10);
+      inp.min = iso(new Date(t.getTime() + 864e5));
+      inp.max = iso(max);
+      inp.addEventListener('change', function () { $('obErr').textContent = ''; showDeadlineClear(); });
+      $('obDeadlineClear').addEventListener('click', function () { inp.value = ''; showDeadlineClear(); });
+    })();
+    function age(y, m, d) { const t = new Date(); let a = t.getFullYear() - y; if (t < new Date(t.getFullYear(), m - 1, d)) a--; return a; }
+    function showAge() {
+      const d = +$('obDd').value, m = +$('obMm').value, y = +$('obYy').value;
+      $('obAge').textContent = (d && m && String($('obYy').value).length === 4 && age(y, m, d) >= 5 && age(y, m, d) <= 100)
+        ? age(y, m, d) + ' years old' : '';
+    }
+    ['obDd', 'obYy'].forEach(id => $(id).addEventListener('input', showAge));
+    $('obMm').addEventListener('change', showAge);
+    $('obAbout').addEventListener('input', function () { $('obCount').textContent = this.value.length; });
+
+    function fill(o) {
+      o = o || {};
+      $('pSurname').value = o.surname || '';
+      set('obRole', o.role); set('obGoal', o.goal); set('obLevel', o.level_start); set('obMins', o.daily_minutes);
+      showOther();
+      $('obOther').value = o.goal_other || '';
+      if (o.birth_date) { const b = String(o.birth_date).split('-'); $('obYy').value = +b[0]; $('obMm').value = String(+b[1]); $('obDd').value = +b[2]; }
+      else { $('obDd').value = ''; $('obMm').value = ''; $('obYy').value = ''; }
+      showAge();
+      $('obAbout').value = o.about || '';
+      $('obCount').textContent = $('obAbout').value.length;
+      paintDetail(o.goal_detail || '');
+      paintMarks(o.goal_targets || {});
+      $('obDeadline').value = o.goal_deadline ? String(o.goal_deadline).slice(0, 10) : '';
+      showDeadlineClear();
+    }
+
+    // returns the payload, or null when something on the form is not valid yet
+    function payload() {
+      $('obErr').textContent = '';
+      const d = +$('obDd').value, m = +$('obMm').value, y = +$('obYy').value;
+      let birth = '';
+      if (d || m || y) {
+        if (!d || !m || !y) { $('obErr').textContent = 'Date of birth needs day, month and year — or leave all three empty.'; return null; }
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) { $('obErr').textContent = 'That date does not exist.'; return null; }
+        const a = age(y, m, d);
+        if (a < 5 || a > 100) { $('obErr').textContent = 'Please check the year.'; return null; }
+        birth = y + '-' + pad(m) + '-' + pad(d);
+      }
+      const goal = pick('obGoal');
+      const other = $('obOther').value.trim();
+      if (goal === 'other' && other.length < 3) { $('obErr').textContent = 'One line is enough — what is it?'; return null; }
+      const when = $('obDeadline').value;
+      if (when) {
+        const dt = new Date(when + 'T00:00:00'), today = new Date(); today.setHours(0, 0, 0, 0);
+        const max = new Date(today); max.setFullYear(max.getFullYear() + 10);
+        if (isNaN(dt.getTime()) || dt <= today || dt > max) {
+          $('obErr').textContent = 'A target date has to be in the future, within the next ten years.';
+          return null;
+        }
+      }
+      return {
+        surname: $('pSurname').value.trim(),
+        role: pick('obRole'),
+        birth_date: birth,
+        goal: goal,
+        goal_other: goal === 'other' ? other : '',
+        goal_detail: pick('obDetail'),
+        goal_deadline: when,
+        level_start: pick('obLevel'),
+        daily_minutes: pick('obMins'),
+        about: $('obAbout').value.trim()
+      };
+    }
+
+    (async function load() {
+      // Answers given at sign-up sit in localStorage until a session exists (the
+      // email-confirmation path). vw.js flushes them on hydrate, but if that ever
+      // misses — a different browser, a cleared cache, a boot that failed — this
+      // is the second chance, and it runs before the read so nothing is lost.
+      try {
+        const pend = localStorage.getItem('vw_onb');
+        if (pend) {
+          const r = await VW.sb.rpc('onboarding_save', { p: JSON.parse(pend) });
+          if (!r.error) localStorage.removeItem('vw_onb');
+        }
+      } catch (e) { try { localStorage.removeItem('vw_onb'); } catch (x) {} }
+
+      try {
+        const { data, error } = await VW.sb.rpc('onboarding_get');
+        if (error) { $('obErr').textContent = 'Could not load your answers — ' + (error.message || 'please refresh.'); return; }
+        fill(data || {});
+        // an empty card looks broken; say plainly that there is nothing yet
+        const any = data && Object.keys(data).some(function (k) {
+          return k !== 'created_at' && k !== 'updated_at' && data[k] !== null && data[k] !== '';
+        });
+        if (!any) $('obEmpty').style.display = '';
+      } catch (e) { $('obErr').textContent = 'Could not load your answers — please refresh.'; }
+    })();
+
+    return { payload: payload, fill: fill, marks: markPayload };
+  })();
+
+  async function saveOnboarding(msgEl) {
+    const p = OB.payload();
+    if (!p) { msgEl.textContent = ''; return false; }
+    msgEl.textContent = 'Saving…';
+    try {
+      const { data, error } = await VW.sb.rpc('onboarding_save', { p: p });
+      if (error || !(data && data.ok)) { msgEl.textContent = ''; $('obErr').textContent = 'Not saved — ' + ((error && error.message) || (data && data.error) || 'please try again.'); return false; }
+      // the milestone numbers have their own writer; a failure there must not make the
+      // answers above look unsaved, so it is reported on its own line
+      try {
+        const r2 = await VW.sb.rpc('goal_targets_set', { p: OB.marks() });
+        if (r2 && r2.error) $('obErr').textContent = 'Your answers were saved, but the target numbers were not — please try those again.';
+      } catch (e2) { $('obErr').textContent = 'Your answers were saved, but the target numbers were not — please try those again.'; }
+    } catch (e) { msgEl.textContent = ''; $('obErr').textContent = 'Not saved — could not reach the server.'; return false; }
+    $('obEmpty').style.display = 'none';
+    msgEl.textContent = 'Saved ✓';
+    return true;
+  }
+
+  $('obSave').addEventListener('click', function () { saveOnboarding($('obMsg')); });
+
+  /* save name — the surname lives with the rest of the answers, so both go */
+  $('saveBtn').addEventListener('click', async function () {
+    $('saveMsg').textContent = 'Saving…';
+    const r = await VW.updateProfile({ name: $('pName').value });
+    if (!r.ok) { $('saveMsg').textContent = r.error || 'Error'; return; }
+    const ok = await saveOnboarding($('obMsg'));
+    $('saveMsg').textContent = ok ? 'Saved ✓' : 'Name saved — check the fields below';
+  });
+
+  /* logout */
+  $('logoutBtn2').addEventListener('click', async function () { await VW.auth.logout(); location.replace('index.html'); });
+
+  VW.mountFooter();
+  }
+  });
+</script>
+</body>
+</html>

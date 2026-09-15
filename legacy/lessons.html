@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lessons — Flamona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css?v=fl17">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="guard.js?v=3" defer></script>
+<script>(function(){try{var d=document.documentElement,s=d.style;if(localStorage.getItem('vw_theme')==='dark')d.classList.add('dark');if(localStorage.getItem('vw_nav_pos')!=='top')d.classList.add('nav-side');if(localStorage.getItem('vw_side_mini')==='1')d.classList.add('side-mini');requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('vw-anim')})});var f=localStorage.getItem('vw_font'),M={inter:["'Inter',system-ui,sans-serif","Inter:wght@300..700"],system:["system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",0],serif:["'Lora',Georgia,serif","Lora:wght@400..600"],rounded:["'Nunito','Segoe UI',sans-serif","Nunito:wght@400..700"],montserrat:["'Montserrat',system-ui,sans-serif","Montserrat:wght@400..700"]};if(f&&M[f]){s.setProperty('--sans',M[f][0]);s.setProperty('--serif',M[f][0]);s.setProperty('--mono',M[f][0]);if(M[f][1]){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+M[f][1]+'&display=swap';document.head.appendChild(l);}}}catch(e){}})();</script>
+<style>
+  .page-head { padding: 48px 0 6px; }
+  .page-head h1 { font-family: var(--serif); font-size: clamp(38px, 6vw, 64px); font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-top: 14px; }
+  .page-head p { margin-top: 14px; color: var(--ink-mid); font-weight: 300; font-size: 16px; max-width: 56ch; line-height: 1.6; }
+
+  .soon-card {
+    margin: 36px 0 60px; border: 1px dashed var(--border-dark); border-radius: 20px;
+    padding: 72px 28px; text-align: center;
+  }
+  .soon-badge {
+    display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--accent-inv); background: var(--ink);
+    padding: 6px 12px; border-radius: 100px;
+  }
+  .soon-card h2 { font-family: var(--serif); font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -.02em; margin: 18px 0 10px; }
+  .soon-card p { color: var(--ink-mid); font-weight: 300; font-size: 15.5px; max-width: 48ch; margin: 0 auto 26px; line-height: 1.65; }
+  .soon-card .btn-primary { display: inline-block; }
+</style>
+<script src="logo.js?v=4" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="page-head">
+    <div class="eyebrow fade-up"><span class="rule"></span>Structured learning</div>
+    <h1 class="fade-up d1">Lessons.</h1>
+    <p class="fade-up d2">Step-by-step lessons that tie your vocabulary, listening and speaking together into one guided path.</p>
+  </header>
+
+  <div class="soon-card fade-up d2">
+    <span class="soon-badge">Coming soon</span>
+    <h2>We are building this room.</h2>
+    <p>Lessons are on the way. Until they arrive, Study is the best place to keep your streak alive — every word you learn there will plug straight into your first lesson.</p>
+    <a class="btn btn-primary" href="study.html">Go to Study</a>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vw-config.js"></script>
+<script src="vw.js?v=dash4"></script>
+<script src="vw-extra.js?v=2"></script>
+<script src="nav.js?v=14"></script>
+<script>
+VW.boot(function () {
+  if (VW.requireAuth()) {
+    VW.initTheme();
+    VW.mountNav('Lessons');
+  }
+});
+</script>
+</body>
+</html>
